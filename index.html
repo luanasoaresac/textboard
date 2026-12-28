@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Textos do Substack</title>
+<meta name="description" content="Painel editorial minimalista para organizar textos de newsletter: etapas, editor, divulgação com hashtags e evolução. Versão de demonstração.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#000,#f4f4f4);--mute:light-dark(#6e6e6e,#a0a0a0);--line:light-dark(#e6e6e6,#2e2e2e);--soft:light-dark(#f3f3f3,#1f1f1f);--blue:light-dark(#3a4fe0,#93a1ff);--red:light-dark(#c4182f,#ff8593)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.025em;font-weight:800}
+a{color:var(--blue)}
+.wrap{max-width:1440px;margin:auto;padding:0 clamp(16px,2.4vw,32px) 112px}
+.btn{height:44px;padding:0 18px;border-radius:22px;background:var(--soft);font-weight:700;font-size:15px;white-space:nowrap}
+.btn.k{background:var(--ink);color:var(--bg)}.btn:hover{opacity:.8}
+.fld{width:100%;height:44px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:0}
+.fld:focus{outline:0;border-color:var(--blue);box-shadow:0 1px var(--blue)}
+select.fld{background:var(--bg)}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:13px;line-height:20px;color:#000;overflow-wrap:anywhere}
+.mute{color:var(--mute)}
+.note{background:var(--soft);border-radius:10px;padding:12px 16px;margin:0 0 20px;font-size:15px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:24px 0 20px}
+#top h1{font-size:clamp(32px,4vw,40px);margin-right:auto}
+#top h1 span{color:var(--mute);opacity:.6;margin-left:.2em}
+#q{width:180px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin-bottom:24px}
+nav a{color:var(--mute);text-decoration:none;font-weight:700;font-size:17px;line-height:44px}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
+#filters{margin-left:auto;position:relative}
+#filters summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-radius:22px;background:var(--soft);font-weight:700;font-size:15px}
+#filters summary::-webkit-details-marker{display:none}#filters.has summary{background:var(--ink);color:var(--bg)}
+#fbox{position:absolute;right:0;top:50px;z-index:8;width:270px;max-width:calc(100vw - 32px);background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0002;padding:8px 14px}
+#flist{max-height:300px;overflow-y:auto}#flist label{display:flex;align-items:center;gap:10px;min-height:42px;cursor:pointer;font-size:15px}
+#flist input{width:18px;height:18px;accent-color:var(--blue);flex:none}#flist em{margin-left:auto;font-style:normal;color:var(--mute)}
+@media(max-width:560px){#filters{margin-left:0}#fbox{right:auto;left:0}}
+#new{position:fixed;right:max(24px,env(safe-area-inset-right,0px));bottom:24px;z-index:6;display:flex;align-items:center;gap:10px;height:56px;padding:0 24px 0 20px;border-radius:28px;background:var(--blue);color:var(--bg);font-weight:700;font-size:16px;box-shadow:0 6px 20px #0003}#new:hover{filter:brightness(1.1)}
+</style>
+<div class="wrap" id="home">
+  <header id="top"><h1>Textos do Substack<span id="total"></span></h1>
+    <input class="fld" id="q" type="search" placeholder="Buscar" aria-label="Buscar nos textos">
+</header>
+  <button id="new"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg>Novo texto</button>
+  <nav aria-label="Partes do painel"><a href="#artigos">Artigos</a><a href="#divulgacao">Divulgação</a><a href="#painel">Evolução</a><details id="filters"><summary><span id="fl">Filtrar por assunto</span><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></summary><div id="fbox"><input class="fld" id="fq" placeholder="Buscar assunto" aria-label="Buscar assunto" autocomplete="off"><div id="flist"></div><button class="lk" id="fclear">Limpar filtro</button></div></details></nav>
+  <p class="note" id="demo">Demonstração com textos de exemplo. O que você escrever fica só neste navegador. <button class="lk" id="reset" style="margin:0 0 0 6px;min-height:32px">Restaurar exemplos</button></p>
+  <p class="note" id="warn" role="status" hidden></p>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:36px 24px}
+.col{display:flex;flex-direction:column;min-height:420px}
+.col>h2{display:flex;justify-content:space-between;gap:8px;font-size:19px;padding:0 2px 9px;border-bottom:2px solid var(--ink)}
+.col>h2 span{color:var(--mute);font-weight:500}
+.col.now>h2{color:var(--blue);border-color:var(--blue)}.col.now>h2 span{color:inherit}
+.col.over{background:var(--soft)}
+.card{display:block;width:100%;text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);min-height:44px;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}
+.card:hover{background:var(--soft)}
+.card.off b{text-decoration:line-through;color:var(--mute)}
+.card b{font-weight:500;display:block}
+.card .m{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px;font-size:13px;color:var(--mute);align-items:center}
+.add{width:100%;height:44px;border:0;border-bottom:1px solid var(--line);background:none;padding:0 6px;border-radius:0}
+.add:focus{outline:0;border-color:var(--blue)}.add::placeholder{color:var(--mute)}
+.lines{flex:1;min-height:44px;background:repeating-linear-gradient(transparent 0 43px,var(--line) 43px 44px)}
+#some{margin-top:44px}#some .col{min-height:220px}
+@media(max-width:480px){.col,#some .col{min-height:0}.lines{flex:none}}
+</style>
+  <main id="artigos" class="view"><div class="cols" id="board"></div><div class="cols" id="some"></div></main>
+  <main id="divulgacao" class="view" hidden><div class="cols" id="promo"></div></main>
+<style>
+#figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:28px 24px;margin:0 0 52px}
+#figs div{border-top:2px solid var(--ink);padding-top:10px}#figs div:first-child{border-color:var(--blue);color:var(--blue)}
+#figs strong{display:block;font-size:clamp(38px,3.6vw,48px);line-height:1;letter-spacing:-.04em;font-weight:800}
+#figs span{font-size:16px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:48px}
+.two h2{font-size:22px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+#months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;height:260px;margin-top:20px}
+#months div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;gap:4px}
+#months i{display:block;background:var(--ink);border-radius:3px 3px 0 0;min-height:1px}
+#months div:last-child i{background:var(--blue)}#months div:last-child{color:var(--blue);font-weight:700}
+.bar{display:grid;grid-template-columns:minmax(0,130px) 1fr 28px;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);font-size:15px}
+.bar i{display:block;height:14px;border-radius:3px}.bar em{font-style:normal;text-align:right}
+</style>
+  <main id="painel" class="view" hidden><div id="figs"></div>
+    <div class="two"><section><h2>Textos concluídos por mês</h2><div id="months"></div></section><section><h2>Assuntos mais citados</h2><div id="subj"></div></section></div></main>
+</div>
+
+<style>
+#ed{max-width:1240px;margin:auto;padding:0 clamp(16px,2.4vw,32px) 80px}
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 0}
+#bar select{height:44px;border:0;border-radius:22px;background:var(--soft);padding:0 14px;font-weight:700;font-size:15px}
+#save{margin-left:auto;font-size:14px}
+#grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(28px,4vw,64px);align-items:start;padding-top:12px}
+#write{max-width:720px;width:100%;justify-self:center}
+#side{display:grid;gap:26px;position:sticky;top:68px;max-height:calc(100vh - 80px);overflow-y:auto;overscroll-behavior:contain;padding:2px 6px 24px 2px;scrollbar-width:thin}
+#goto{display:none;font-weight:700;color:var(--blue)}
+@media(max-width:1000px){#grid{grid-template-columns:minmax(0,1fr) 264px;gap:26px}}
+@media(max-width:660px){#grid{grid-template-columns:minmax(0,1fr)}#side{position:static;max-height:none;overflow:visible;padding:0}#calls{scroll-margin-top:130px}#goto{display:block}}
+#title,#sub{display:block;width:100%;border:0;background:none;resize:none;padding:0;overflow:hidden;border-radius:0}
+#title:focus,#sub:focus,#body:focus{outline:0}
+#title{font-weight:800;font-size:clamp(32px,4.4vw,44px);line-height:1.1;letter-spacing:-.03em}
+#sub{font-size:20px;line-height:1.4;color:var(--mute);margin-top:10px}
+#tools{position:sticky;top:68px;z-index:4;background:var(--bg);display:flex;flex-wrap:wrap;border-block:1px solid var(--line);margin:22px 0 18px;padding:2px 0}
+#tools button{min-width:42px;height:44px;padding:0 9px;border-radius:6px;font-size:15px}#tools button:hover,#tools button[aria-pressed=true]{background:var(--soft)}
+@media(max-width:600px){#bar{flex-wrap:nowrap;gap:8px}#bar .btn{flex:none;padding:0 13px;font-size:14px}#copy{margin-left:auto}#bar select{padding:0 8px;font-size:14px;flex:0 1 auto}#save{position:fixed;right:12px;bottom:12px;font-size:13px;background:var(--soft);border-radius:14px;padding:4px 12px}#tools{flex-wrap:nowrap;overflow-x:auto}#tools button{flex:none}#tools:has(#linkf:not([hidden])){flex-wrap:wrap}}
+#linkf{display:flex;gap:8px;width:100%;padding:6px 0}
+#body{min-height:46vh;font-size:18px;line-height:1.65;overflow-wrap:anywhere}
+#body:empty::before,#body.blank::before{content:"Comece a escrever…";color:var(--mute);float:left;height:0;pointer-events:none}
+#body p{margin:0 0 1em}#body h2{font-size:27px;margin:1.3em 0 .5em}#body h3{font-size:21px;margin:1.2em 0 .4em}
+#body blockquote{margin:1em 0;padding-left:20px;border-left:3px solid var(--ink);font-style:italic}
+#body figure{margin:1.4em 0}#body img{max-width:100%;border-radius:8px;display:block}
+#side h3{font-size:17px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+#dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px 20px;margin-bottom:26px}#dates label{font-size:14px;color:var(--mute)}#dates .fld{color:var(--ink);font-size:15px;display:block;height:40px}
+#back{width:44px;padding:0!important;display:grid;place-items:center}
+#tags,#sugg div{display:flex;flex-wrap:wrap;gap:0 6px}#tags{padding-top:6px;max-height:178px;overflow-y:auto}#tags:empty{display:none}
+#tags button,#sugg button{min-height:36px}#sugg p{margin:8px 0 0;font-size:14px}
+.tag.no{background:none!important;color:var(--ink);box-shadow:inset 0 0 0 1px var(--mute)}
+.lk{font-size:14px;font-weight:700;color:var(--blue);min-height:36px;margin-right:14px}
+.lk.r{color:var(--red)}
+#ed.drag #body{outline:2px dashed var(--blue);outline-offset:8px;border-radius:6px}
+.call{padding:8px 0 16px;border-bottom:1px solid var(--line)}
+.call .r1{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:4px 14px}
+.call textarea{width:100%;min-height:210px;font-size:15px;border:0;border-radius:10px;background:var(--soft);padding:14px;margin:14px 0 6px;resize:vertical;display:block}
+.hash div{display:flex;flex-wrap:wrap;gap:0 6px}.hash p{margin:8px 0 0;font-size:14px}.hash button{min-height:36px}.tag.on{background:var(--ink);color:var(--bg)}
+.call .r2{display:flex;flex-wrap:wrap;align-items:center}.call .r2 span{margin-left:auto;font-size:14px}
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding:28px;max-width:400px;width:calc(100% - 32px)}
+dialog::backdrop{background:#0007}dialog p{margin:10px 0 22px}dialog div{display:flex;gap:10px;justify-content:flex-end}
+</style>
+<div id="ed" hidden>
+  <div id="bar"><button class="btn" id="back" aria-label="Voltar" title="Voltar"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1 1 8l7 7M1 8h18"/></svg></button>
+    <select id="status" aria-label="Etapa do texto"></select>
+    <span id="save" class="mute" role="status"></span><button class="btn k" id="copy">Copiar texto</button></div>
+  <div id="grid">
+    <div id="write"><div id="dates">
+        <label>Planejado para<input class="fld" type="date" id="due"></label>
+        <label id="ldone">Concluído em<input class="fld" type="date" id="doneAt"></label>
+        <label id="lpub">Publicado em<input class="fld" type="date" id="pubAt"></label>
+        <label>Link no Substack<input class="fld" id="link" inputmode="url" placeholder="Cole o link do post"></label></div><input type="file" id="file" accept="image/*" multiple hidden>
+      <textarea id="title" rows="1" placeholder="Título" aria-label="Título"></textarea>
+      <textarea id="sub" rows="1" placeholder="Subtítulo" aria-label="Subtítulo"></textarea>
+      <div id="tools" role="toolbar" aria-label="Formatação">
+        <button id="goto">Chamada</button><button data-c="bold" aria-label="Negrito" title="Negrito (Ctrl+B)"><b>B</b></button><button data-c="italic" aria-label="Itálico" title="Itálico (Ctrl+I)"><i>I</i></button>
+        <button id="lnk" title="Link (Ctrl+K)">Link</button>
+        <button data-b="h2" aria-label="Título de seção" title="Título de seção">H2</button><button data-b="h3" aria-label="Subtítulo de seção" title="Subtítulo de seção">H3</button><button data-b="blockquote">Citação</button>
+        <button data-c="insertUnorderedList">Lista</button><button data-c="insertOrderedList" aria-label="Lista numerada" title="Lista numerada">1. 2.</button>
+        <button id="pic">Imagem</button><button data-c="undo" aria-label="Desfazer" title="Desfazer">↶</button><button data-c="redo" aria-label="Refazer" title="Refazer">↷</button>
+        <form id="linkf" hidden><input class="fld" id="url" inputmode="url" placeholder="Cole o endereço do link" aria-label="Endereço do link"><button class="btn k">Aplicar</button><button class="btn" type="button" id="unlink">Tirar link</button></form>
+      </div>
+      <div id="body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto"></div>
+      <p class="mute" id="count" style="font-size:14px"></p></div>
+    <aside id="side">
+      <section><h3>Assuntos</h3><div id="tags"></div><input class="fld" id="tagi" autocomplete="off" placeholder="Buscar ou criar assunto" aria-label="Buscar ou criar assunto"><div id="sugg"></div><button class="lk" id="org" aria-pressed="false">Excluir assuntos da lista</button></section>
+      <section id="calls"><h3>Chamada para a leitura</h3><div id="clist"></div><button class="btn" id="addc" style="margin-top:14px">Nova chamada</button></section>
+      <button class="lk r" id="del" style="justify-self:start">Excluir texto</button>
+    </aside>
+  </div>
+</div>
+<dialog id="dlg"><h2 id="dt"></h2><p id="dp"></p><div><button class="btn" id="dn">Cancelar</button><button class="btn k" id="dy">Excluir</button></div></dialog>
+
+<script>
+/* Versão de demonstração: guarda os dados no navegador de quem visita.
+   Os textos abaixo são fictícios. Para trocar os exemplos, edite a lista em exemplos(). */
+{
+const CHAVE='painel-textos-demo-v1';
+const dia=(meses,d)=>{const h=new Date(),x=new Date(h.getFullYear(),h.getMonth()+meses,d);if(meses===0&&x>h)x.setDate(h.getDate());return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const daqui=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const chamada=(id,status,text,date='')=>({id,channel:'LinkedIn',status,text,date,url:''});
+const exemplos=()=>{
+  const L=[
+    {title:'O botão que ninguém encontra',sub:'Um passeio pela tela de pagamento de um aplicativo de padaria',status:'dev',tags:['Usabilidade','Interface'],due:daqui(4),body:'<p>Na padaria inventada deste exemplo, o botão de pagar fica no fim de uma tela comprida. <b>Quem está com pressa não rola a página.</b></p><h2>O que observar primeiro</h2><p>Antes de mudar a cor do botão, vale perguntar <i>onde</i> a pessoa espera encontrá-lo.</p><ul><li>A ação principal aparece sem rolar?</li><li>O nome do botão diz o que vai acontecer?</li><li>Existe um caminho de volta?</li></ul><blockquote>Clareza costuma resolver antes da estética.</blockquote><p>No próximo rascunho entram as telas de antes e depois.</p>',calls:[chamada('c1','draft','Você já procurou um botão que estava na sua frente?\n\nEscrevi sobre como a posição de uma ação muda o caminho de quem usa.\n\n#UXDesign #Usabilidade')]},
+    {title:'Três perguntas antes de abrir o Figma',status:'plan',tags:['Processo'],due:daqui(12)},
+    {title:'Formulário longo precisa ser cansativo?',status:'plan',tags:['Usabilidade','Pesquisa'],due:daqui(20)},
+    {title:'Anotações de uma entrevista que deu errado',sub:'O que aprendi quando o roteiro não funcionou',status:'rev',tags:['Pesquisa'],due:daqui(2),n:640},
+    {title:'Espaço em branco também informa',status:'done',tags:['Interface'],doneAt:dia(0,6),n:710},
+    {title:'Como organizo minhas referências',status:'pub',tags:['Processo'],doneAt:dia(-1,18),pubAt:dia(-1,20),n:820,calls:[chamada('c2','posted','Minhas referências viviam perdidas em pastas. Contei como arrumei a bagunça.\n\n#Design #Aprendizagem',dia(-1,21))]},
+    {title:'O que um cardápio ensina sobre hierarquia',status:'pub',tags:['Interface','Tipografia'],doneAt:dia(-1,7),pubAt:dia(-1,9),n:930,calls:[chamada('c3','ready','Um bom cardápio guia o olhar sem você perceber.\n\n#UIDesign #Tipografia')]},
+    {title:'Primeiro teste com usuários, sem drama',status:'pub',tags:['Pesquisa','Usabilidade'],doneAt:dia(-2,14),pubAt:dia(-2,15),n:780,calls:[chamada('c4','posted','Cinco pessoas, uma tarefa e muito silêncio.\n\n#PesquisaUX',dia(-2,16))]},
+    {title:'Por que comecei a escrever',status:'pub',tags:['Processo'],doneAt:dia(-4,10),pubAt:dia(-4,10),n:520},
+    {title:'Tendências para o ano que vem',status:'off',tags:['Interface']},
+    {title:'Entrevistar quem projeta placas de rua',status:'some',tags:['Pesquisa']}];
+  return Object.fromEntries(L.map(({n,...x},i)=>['ex'+i,{sub:'',tags:[],images:[],calls:[],due:'',doneAt:'',pubAt:'',link:'',createdAt:i+1,updatedAt:i+1,...x,words:n||(x.body?x.body.replace(/<[^>]+>/g,' ').trim().split(/\s+/).length:0),body:x.body||(n?'<p>Texto de exemplo. Na demonstração, só o artigo “O botão que ninguém encontra” está escrito.</p>':'')}]));
+};
+let D;try{D=JSON.parse(localStorage.getItem(CHAVE))}catch{}
+if(!D?.posts)D={posts:exemplos(),subjects:{}};
+const ouve=[],copia=x=>JSON.parse(JSON.stringify(x));
+const guardar=()=>{localStorage.setItem(CHAVE,JSON.stringify(D));};
+const avisar=c=>ouve.filter(o=>o.c===c).forEach(o=>o.f({docs:Object.entries(D[c]).map(([id,d])=>({id,data:()=>copia(d)})),metadata:{fromCache:false}}));
+const db={
+  doc(p){const[c,id]=p.split('/');const muda=async f=>{f();guardar();setTimeout(avisar,0,c)};return{set:d=>muda(()=>D[c][id]=copia(d)),update:d=>muda(()=>D[c][id]={...D[c][id],...copia(d)}),delete:()=>muda(()=>delete D[c][id])}},
+  collection:c=>({onSnapshot(f){ouve.push({c,f});setTimeout(avisar,0,c)}})
+};
+const assets={async delete(){},async upload(f){
+  const b=await createImageBitmap(f),k=Math.min(1,1000/b.width),v=document.createElement('canvas');v.width=b.width*k;v.height=b.height*k;
+  const g=v.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,v.width,v.height);g.drawImage(b,0,0,v.width,v.height);return{id:v.toDataURL('image/jpeg',.8)}}};
+window.claude={use:async n=>n==='db'?db:n==='assets'?assets:null};
+document.getElementById('reset').onclick=()=>{D={posts:exemplos(),subjects:{}};try{guardar()}catch{}avisar('subjects');avisar('posts')};
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ST=[['plan','Planejamento'],['dev','Em desenvolvimento'],['rev','Em revisão'],['done','Finalizado'],['pub','Publicado'],['off','Cancelado'],['some','Algum dia']];
+const CS=[['draft','Rascunho'],['ready','Pronta para postar'],['posted','Postada']], CH=['LinkedIn','Instagram','Threads','X','WhatsApp','E-mail','Outro'];
+const HUE=['#ffee5c','#9be7f5','#d9c8ff','#ffc2d4','#b9f0b0','#ffcf99','#c5d6ff','#e3e3da'];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dm=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(s+'T12:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.',''):'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const arr=x=>Array.isArray(x)?x:[];
+const subjects=()=>[...new Set([...[...subj].sort((a,b)=>a[1].createdAt-b[1].createdAt).map(x=>x[1].name),...[...posts.values()].sort((a,b)=>a.createdAt-b.createdAt).flatMap(p=>arr(p.tags))])];
+const color=t=>HUE[Math.max(0,subjects().indexOf(t))%HUE.length];
+const tagH=t=>`<span class="tag" style="background:${color(t)}">${esc(t)}</span>`;
+const blob=id=>id;
+const plain=h=>{const d=new DOMParser().parseFromString(String(h||'').replace(/<\/(p|h\d|li|blockquote|div)>|<br>/g,'$& '),'text/html');return d.body.textContent.replace(/\s+/g,' ').trim()};
+const wc=t=>t?t.split(' ').length:0;
+
+let subj=new Map(), org=false, posts=new Map(), pend={}, fresh=new Set(), busy=new Set(), gone=new Set(), db=null, assets=null, loaded=false, view='artigos', open=null, ftags=new Set(), timer=0, broke=false, range=null;
+
+/* ---------- salvar ---------- */
+function patch(id,f){
+  const p={...posts.get(id),...f,updatedAt:Date.now()};posts.set(id,p);
+  pend[id]={...pend[id],...f,updatedAt:p.updatedAt};
+  clearTimeout(timer);timer=setTimeout(flush,700);say();
+}
+function flush(){clearTimeout(timer);if(db)for(const id of Object.keys(pend))save(id)}
+async function save(id){
+  if(busy.has(id)||!pend[id])return;
+  const f=pend[id];delete pend[id];busy.add(id);say();
+  try{const r=db.doc('posts/'+id);if(fresh.has(id)){await r.set(posts.get(id));fresh.delete(id)}else await r.update(f);broke=false}
+  catch(e){if(!gone.has(id)){pend[id]={...f,...pend[id]};broke=true;setTimeout(flush,8000)}}
+  busy.delete(id);say();if(pend[id]&&!broke)save(id);
+}
+function say(){$('save').textContent=broke?'Ainda não salvou. Tentando de novo…':Object.keys(pend).length||busy.size?(db?'Salvando…':'Esperando conexão…'):'Salvo'}
+function warn(t){$('warn').hidden=!t;$('warn').textContent=t||''}
+addEventListener('visibilitychange',()=>document.hidden&&flush());
+
+function setStatus(id,s){
+  const p=posts.get(id);if(!p||p.status===s)return;const f={status:s};
+  if(s==='done'||s==='pub')f.doneAt=p.doneAt||today();else if(s!=='off')f.doneAt='';
+  if(s==='pub')f.pubAt=p.pubAt||today();
+  patch(id,f);
+}
+function create(title,status='plan'){
+  const id=uid(),t=status==='done'||status==='pub'?today():'';
+  posts.set(id,{title,sub:'',body:'',words:0,status:'',tags:[...ftags],images:[],calls:[],notes:'',due:'',doneAt:t,pubAt:status==='pub'?t:'',link:'',cover:'',createdAt:Date.now()});
+  fresh.add(id);patch(id,{status});return id;
+}
+
+/* ---------- listas ---------- */
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function list(){
+  const q=norm($('q').value.trim());
+  return [...posts].map(([id,p])=>({id,...p})).filter(p=>(!ftags.size||arr(p.tags).some(t=>ftags.has(t)))&&(!q||norm([p.title,p.sub,arr(p.tags).join(' '),plain(p.body)].join(' ')).includes(q)));
+}
+function card(p){
+  const posted=arr(p.calls).filter(c=>c.status==='posted').map(c=>c.channel), d=p.status==='pub'?dm(p.pubAt):p.status==='done'?dm(p.doneAt):p.status==='off'?'':dm(p.due);
+  const m=(d?`<span>${esc(d)}</span>`:'')+(posted.length?`<span>Postado: ${esc([...new Set(posted)].join(', '))}</span>`:'');
+  return `<button class="card ${p.status==='off'?'off':''}" draggable="true" data-id="${esc(p.id)}"><b>${esc(p.title||'Sem título')}</b>${m?`<span class="m">${m}</span>`:''}</button>`;
+}
+function column([k,n],items,add=true){
+  return `<section class="col ${k==='dev'?'now':''}" data-s="${k}"><h2>${n}<span>${items.length||''}</span></h2>${items.map(card).join('')}${add?`<input class="add" id="add-${k}" data-s="${k}" aria-label="Novo texto em ${n}" placeholder="${k==='plan'?'Nova ideia de texto':k==='some'?'Guardar para depois':''}">`:''}<div class="lines"></div></section>`;
+}
+function render(){
+  if(open)return;
+  const a=document.activeElement, keep=a?.classList.contains('add')?[a.id,a.value,a.selectionStart]:null, focusCard=a?.dataset?.id;
+  const L=list(), n=posts.size;
+  $('total').textContent=n||'';
+  const all=[...new Set([...posts.values()].flatMap(p=>arr(p.tags)))].sort((x,y)=>x.localeCompare(y,'pt'));
+  if(loaded)for(const t of ftags)if(!all.includes(t))ftags.delete(t);
+  $('filters').hidden=view==='painel'||!all.length;$('filters').classList.toggle('has',ftags.size>0);$('fl').textContent=!ftags.size?'Filtrar por assunto':ftags.size===1?[...ftags][0]:ftags.size+' assuntos';
+  $('fclear').hidden=!ftags.size;$('fq').hidden=all.length<8;
+  const fk=document.activeElement?.dataset?.f;
+  $('flist').innerHTML=all.filter(t=>norm(t).includes(norm($('fq').value))).map(t=>`<label><input type="checkbox" data-f="${esc(t)}" ${ftags.has(t)?'checked':''}>${esc(t)}<em>${[...posts.values()].filter(p=>arr(p.tags).includes(t)).length}</em></label>`).join('');
+  if(fk)$('flist').querySelector(`[data-f="${CSS.escape(fk)}"]`)?.focus();
+  document.querySelectorAll('nav a').forEach(x=>x.hash==='#'+view?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+  document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==view);
+  $('q').hidden=view==='painel';
+  if(view==='artigos'){
+    const by=s=>L.filter(p=>p.status===s).sort((x,y)=>s==='pub'||s==='done'?String(y.pubAt||y.doneAt).localeCompare(String(x.pubAt||x.doneAt)):String(x.due||'9').localeCompare(String(y.due||'9'))||x.createdAt-y.createdAt);
+    $('board').innerHTML=ST.slice(0,5).map(s=>column(s,by(s[0]))).join('');
+    $('some').innerHTML=column(ST[5],by('off'),false)+column(ST[6],by('some'));
+    if(keep&&$(keep[0])){const e=$(keep[0]);e.value=keep[1];e.focus();e.setSelectionRange(keep[2],keep[2])}
+    else if(focusCard)document.querySelector(`.card[data-id="${CSS.escape(focusCard)}"]`)?.focus();
+  }
+  if(view==='divulgacao'){
+    const none=L.filter(p=>(p.status==='done'||p.status==='pub')&&!arr(p.calls).length);
+    const calls=L.filter(p=>p.status!=='off').flatMap(p=>arr(p.calls).map(c=>({p,c})));
+    const row=({p,c})=>`<button class="card" data-id="${esc(p.id)}" data-call="${esc(c?.id)}"><b>${esc(p.title||'Sem título')}</b><span class="m"><span>${esc(c?[c.channel,dm(c.date)].filter(Boolean).join(', '):'Criar chamada')}</span></span>${c?.text?`<span class="m">${esc(c.text.slice(0,110))}${c.text.length>110?'…':''}</span>`:''}</button>`;
+    const col=(n,rows)=>`<section class="col"><h2>${n}<span>${rows.length||''}</span></h2>${rows.map(row).join('')}<div class="lines"></div></section>`;
+    $('promo').innerHTML=col('Falta divulgar',none.map(p=>({p})))+CS.map(([k,n])=>col(n,calls.filter(x=>x.c.status===k))).join('');
+  }
+  if(view==='painel'){
+    const P=[...posts.values()], c=(...s)=>P.filter(p=>s.includes(p.status)).length;
+    const live=P.filter(p=>p.status!=='off'), words=live.reduce((s,p)=>s+(+p.words||0),0);
+    $('figs').innerHTML=[[c('done','pub'),'concluídos'],[c('pub'),'publicados no Substack'],[c('dev','rev'),'em produção'],[c('plan'),'planejados'],[c('some'),'para algum dia'],[c('off'),'cancelados'],[words.toLocaleString('pt-BR'),'palavras escritas'],[P.filter(p=>arr(p.calls).some(x=>x.status==='posted')).length,'divulgados em outras redes']].map(([v,t])=>`<div><strong>${v}</strong><span>${t}</span></div>`).join('');
+    const now=new Date(), M=Array.from({length:12},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-11+i,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return{l:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.',''),n:P.filter(p=>(p.status==='done'||p.status==='pub')&&String(p.doneAt).startsWith(k)).length}}), mx=Math.max(4,...M.map(m=>m.n));
+    $('months').innerHTML=M.map(m=>`<div><span>${m.n||''}</span><i style="height:${m.n/mx*78}%"></i><span>${m.l}</span></div>`).join('');
+    const T={};live.forEach(p=>arr(p.tags).forEach(t=>T[t]=(T[t]||0)+1));const S=Object.entries(T).sort((x,y)=>y[1]-x[1]).slice(0,12), tm=S[0]?.[1]||1;
+    $('subj').innerHTML=S.map(([t,n])=>`<div class="bar"><span>${esc(t)}</span><i style="width:${n/tm*100}%;background:${color(t)}"></i><em>${n}</em></div>`).join('')||'<p class="mute">Os assuntos aparecem aqui quando você marcar os textos.</p>';
+  }
+}
+
+/* ---------- editor ---------- */
+const safe=h=>{
+  if(!window.DOMPurify)return esc(plain(h));
+  const d=new DOMParser().parseFromString(String(h||''),'text/html');
+  d.querySelectorAll('b,strong').forEach(e=>{if(/^(normal|400)$/.test(e.style.fontWeight))e.replaceWith(...e.childNodes)});
+  d.querySelectorAll('span').forEach(e=>{let w=null;if(+e.style.fontWeight>=600||e.style.fontWeight==='bold')w='b';for(const t of[w,e.style.fontStyle==='italic'?'i':null])if(t){const n=d.createElement(t);n.append(...e.childNodes);e.append(n)}});
+  d.querySelectorAll('h1').forEach(e=>{const n=d.createElement('h2');n.append(...e.childNodes);e.replaceWith(n)});
+  const f=DOMPurify.sanitize(d.body.innerHTML,{ALLOWED_TAGS:['p','br','b','strong','i','em','a','h2','h3','blockquote','ul','ol','li','figure','img','div'],ALLOWED_ATTR:['href','src','alt'],ALLOW_DATA_ATTR:false,ALLOW_ARIA_ATTR:false,RETURN_DOM:true});
+  f.querySelectorAll('img').forEach(i=>{if(!(i.getAttribute('src')||'').startsWith('data:image/'))i.remove()});
+  return f.innerHTML;
+};
+const grow=e=>{e.style.height='auto';e.style.height=e.scrollHeight+'px'};
+const cur=()=>posts.get(open);
+addEventListener('resize',()=>{if(open){grow($('title'));grow($('sub'))}});
+function lock(){$('body').querySelectorAll('figure').forEach(f=>f.contentEditable='false')}
+function count(){const n=wc(plain($('body').innerHTML));$('count').textContent=n?`${n.toLocaleString('pt-BR')} ${n===1?'palavra':'palavras'}, ${Math.max(1,Math.round(n/200))} min de leitura`:'';$('body').classList.toggle('blank',!n&&!$('body').querySelector('img,li,h2,h3,blockquote'));return n}
+function fill(){
+  const p=cur();
+  $('status').innerHTML=ST.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('status').value=p.status;
+  $('title').value=p.title||'';$('sub').value=p.sub||'';$('body').innerHTML=safe(p.body);
+  $('body').contentEditable=window.DOMPurify?'true':'false';
+  for(const k of['due','doneAt','pubAt','link'])$(k).value=p[k]||'';
+  lock();count();meta();drawCalls();say();grow($('title'));grow($('sub'));
+}
+function meta(){
+  const p=cur(), done=p.status==='done'||p.status==='pub';
+  $('ldone').hidden=!done;$('lpub').hidden=p.status!=='pub';$('doneAt').value=p.doneAt||'';$('pubAt').value=p.pubAt||'';
+  drawTags();
+}
+/* assuntos: cada um criado entra sozinho na lista e vale para todos os textos */
+const HINT={'Heurísticas':/heuristic|nielsen/,'Usabilidade':/usabilidade|facil entendimento|facil de usar/,'Minimalismo':/minimalis|menos ui/,'Tipografia':/tipografia|tamanho de fonte/,'Espaçamento':/espacamento|respiro/,'Cursos':/\bcursos?\b/,'Livros':/\blivros?\b|leitura de/,'Ferramentas':/\bfigma\b|\bframer\b|ferramentas?\b/,'Carreira':/carreira|trajetoria|transicao/,'Acessibilidade':/acessibilidade|contraste|leitor de tela/,'Pesquisa com usuário':/pesquisa com usuari|entrevistas?\b|teste de usabilidade/,'Interface':/interfaces?\b/,'Design system':/design system/,'Jornada do usuário':/jornada|fluxo do usuari/,'E-commerce':/e-commerce|shopee|carrinho|checkout/,'UX writing':/ux writing|microcopy/,'Estudo de caso':/estudo de caso|\bestudo\b/,'Inteligência artificial':/inteligencia artificial|chatgpt|\bia\b/,'Prototipação':/prototip/};
+function drawTags(){
+  const T=arr(cur().tags), all=subjects(), q=norm($('tagi').value.trim());
+  const L=[...T,...all.filter(t=>!T.includes(t))].filter(t=>!q||norm(t).includes(q));
+  $('tags').innerHTML=L.map(t=>{const on=T.includes(t);return`<button data-t="${esc(t)}" aria-pressed="${on}" ${org?`aria-label="Excluir ${esc(t)}"`:''}><span class="tag ${on?'':'no'}" style="background:${color(t)}">${esc(t)}${org?' ×':''}</span></button>`}).join('')+(q&&!all.some(t=>norm(t)===q)?`<button data-new="1"><span class="tag no">Criar “${esc($('tagi').value.trim())}”</span></button>`:'');
+  const p=cur(), text=norm([p.title,p.sub,plain(p.body)].join(' '));
+  const S=q||org?[]:[...new Set([...all.filter(t=>norm(t).length>2&&text.includes(norm(t))),...Object.keys(HINT).filter(t=>HINT[t].test(text))])].filter(t=>!T.some(x=>norm(x)===norm(t))).slice(0,6);
+  $('sugg').innerHTML=S.length?`<p class="mute">Encontrados neste texto</p><div>${S.map(t=>`<button data-t="${esc(t)}"><span class="tag no">+ ${esc(t)}</span></button>`).join('')}</div>`:'';
+  $('org').hidden=!all.length;$('org').textContent=org?'Concluir':'Excluir assuntos da lista';$('org').setAttribute('aria-pressed',org);
+}
+function register(name){if(!name||[...subj.values()].some(x=>norm(x.name)===norm(name)))return;const id=uid(),d={name,createdAt:Date.now()};subj.set(id,d);db?.doc('subjects/'+id).set(d).catch(()=>{})}
+function toggleTag(v){
+  v=v.trim().replace(/^#/,'').slice(0,60);if(!v)return;const t=subjects().find(x=>norm(x)===norm(v))||v,T=arr(cur().tags);
+  register(t);patch(open,{tags:T.includes(t)?T.filter(x=>x!==t):[...T,t]});$('tagi').value='';drawTags();
+}
+let sugT=0;const laterTags=()=>{clearTimeout(sugT);sugT=setTimeout(()=>open&&drawTags(),900)};
+/* hashtags vistas em posts brasileiros de UX, UI e design no LinkedIn; as específicas só aparecem quando combinam com o texto */
+const TAGS=[['Usabilidade',/usabilidade|heuristic|facil entendimento/],['PrincipiosDeDesign',/heuristic|nielsen|fundamento|principio/],['DesignMinimalista',/minimalis|menos ui/],['Tipografia',/tipografia|fontes?\b/],['DesignDeInterfaces',/interface|\btelas?\b/],['Aprendizagem',/\bcursos?\b|aprend|\bestud/],['Carreira',/carreira|trajetoria|transicao|meus trabalhos/],['EstudoDeCaso',/estudo de caso|\bestudo\b|recorte/],['PesquisaUX',/pesquisa|entrevista/],['TesteComUsuarios',/teste com usuari|teste de usabilidade/],['JornadaDoUsuario',/jornada|fluxo do usuari/],['Ecommerce',/e-commerce|shopee|carrinho|checkout/],['Figma',/figma/],['DesignSystem',/design system|componentes/],['UXWriting',/ux writing|microcopy/],['Acessibilidade',/acessibilidade|contraste/],['MobileDesign',/aplicativo|\bapp\b|mobile/],['InteligenciaArtificial',/inteligencia artificial|chatgpt|\bia\b/],['DesignThinking',/design thinking/],['DesignGrafico',/flyer|impresso|design grafico/],['Livros',/\blivros?\b/],['DicasDeDesign',/\bdicas?\b/]];
+const BASE=['UXDesign','UIDesign','ProductDesign','ExperienciaDoUsuario','UXUI','DesignDeProduto','UXDesignBrasil','UXBrasil','DesignBrasil','UserExperience','UX','Design','Inovacao'];
+const hkey=t=>norm(t).replace(/^#/,'').replace(/[^a-z0-9_]/g,'');
+const used=t=>[...String(t||'').matchAll(/(^|\s)#([\p{L}\p{N}_]+)/gu)].map(m=>m[2]);
+let more=new Set();
+function hashes(c){
+  if(c.channel!=='LinkedIn')return'';
+  const p=cur(), text=norm([p.title,p.sub,plain(p.body),c.text,arr(p.tags).join(' ')].join(' ')), U=used(c.text), seen=new Set();
+  const mine=arr(p.tags).map(t=>t.replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join('')).filter(Boolean);
+  const spec=TAGS.filter(x=>x[1].test(text)).map(x=>x[0]);
+  let all=[...U,...BASE.slice(0,3),...spec,...mine,...BASE.slice(3)].filter(t=>!seen.has(hkey(t))&&seen.add(hkey(t)));
+  const total=all.length;if(!more.has(c.id))all=all.slice(0,Math.max(10,U.length));
+  return`<p class="mute">Hashtags para este post: ${U.length} de 5${U.length>5?'. Passou do ideal':''}</p><div>${all.map(t=>{const on=U.some(u=>hkey(u)===hkey(t));return`<button data-h="${esc(t)}" aria-pressed="${on}"><span class="tag ${on?'on':'no'}">#${esc(t)}</span></button>`}).join('')}${total>all.length?'<button class="lk" data-a="more">Ver mais</button>':''}</div>`;
+}
+function toggleHash(text,t){
+  text=text||'';const on=used(text).some(u=>hkey(u)===hkey(t));
+  if(on)return text.replace(/(^|[^\S\n]*)#([\p{L}\p{N}_]+)/gmu,(m,a,u)=>hkey(u)===hkey(t)?'':m).replace(/^[^\S\n]+(?=#)/gm,'').trimEnd();
+  text=text.trimEnd();const last=text.split('\n').pop();
+  return text+(!text?'':/^(#[\p{L}\p{N}_]+\s*)+$/u.test(last)?' ':'\n\n')+'#'+t;
+}
+function drawCalls(){
+  const o=(L,v)=>L.map(x=>{const[k,n]=Array.isArray(x)?x:[x,x];return`<option value="${k}" ${k===v?'selected':''}>${n}</option>`}).join('');
+  $('clist').innerHTML=arr(cur().calls).map(c=>{const i=esc(c.id);return`<div class="call" data-c="${i}"><div class="r1"><select class="fld" id="ch-${i}" data-k="channel" aria-label="Rede">${o(CH,c.channel)}</select><select class="fld" id="cs-${i}" data-k="status" aria-label="Situação">${o(CS,c.status)}</select><input class="fld" id="cd-${i}" type="date" data-k="date" aria-label="Data da postagem" value="${esc(c.date)}"></div>
+<textarea id="ct-${i}" data-k="text" aria-label="Texto da chamada" placeholder="Como você vai chamar as pessoas para ler?">${esc(c.text)}</textarea>
+<div class="hash" id="ha-${i}">${hashes(c)}</div>
+<input class="fld" id="cu-${i}" data-k="url" inputmode="url" placeholder="Link da postagem" aria-label="Link da postagem" value="${esc(c.url)}">
+<div class="r2"><button class="lk" data-a="cp">Copiar chamada</button><button class="lk r" data-a="rm">Excluir</button><span class="mute">${len(c)}</span></div></div>`}).join('')||'<p class="mute">Escreva aqui o post que leva as pessoas para o texto no Substack.</p>';
+}
+const len=c=>{const n=(c.text||'').length;return n.toLocaleString('pt-BR')+(c.channel==='LinkedIn'?' de 3.000':'')+' caracteres'};
+function show(id,call){
+  open=id;$('home').hidden=true;$('ed').hidden=false;$('linkf').hidden=true;$('tagi').value='';org=false;fill();scrollTo(0,0);$('side').scrollTop=0;
+  if(call!=null){if(!call)addCall();$('calls').scrollIntoView({block:matchMedia('(max-width:660px)').matches?'start':'nearest'})}else if(!cur().title)$('title').focus();
+}
+function close(){flush();open=null;$('ed').hidden=true;$('home').hidden=false;render();scrollTo(0,0)}
+function addCall(){patch(open,{calls:[...arr(cur().calls),{id:uid(),channel:'LinkedIn',status:'draft',text:'',date:'',url:''}]});drawCalls()}
+const bodyChanged=()=>{laterTags();const n=count();patch(open,{body:safe($('body').innerHTML),words:n})};
+
+$('back').onclick=close;
+$('status').onchange=e=>{setStatus(open,e.target.value);meta()};
+for(const k of['title','sub'])$(k).oninput=e=>{e.target.value=e.target.value.replace(/\n/g,' ');grow(e.target);patch(open,{[k]:e.target.value});laterTags()};
+$('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('sub').focus()}};
+$('sub').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('body').focus()}};
+for(const k of['due','doneAt','pubAt','link'])$(k).oninput=e=>patch(open,{[k]:e.target.value});
+$('tagi').oninput=drawTags;
+$('tagi').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const v=$('tagi').value.trim();if(v&&!arr(cur().tags).some(t=>norm(t)===norm(v)))toggleTag(v);else{$('tagi').value='';drawTags()}}};
+$('sugg').onclick=e=>{const b=e.target.closest('button');if(b)toggleTag(b.dataset.t)};
+$('org').onclick=()=>{org=!org;drawTags()};
+$('tags').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.new)return toggleTag($('tagi').value);const t=b.dataset.t;if(!org)return toggleTag(t);
+  if(!await ask(`Excluir o assunto “${t}”?`,'Ele sai da lista e de todos os textos que usam.'))return;
+  for(const[id,p]of posts)if(arr(p.tags).includes(t))patch(id,{tags:p.tags.filter(x=>x!==t)});
+  for(const[id,x]of subj)if(x.name===t){subj.delete(id);db?.doc('subjects/'+id).delete().catch(()=>{})}
+  drawTags()};
+$('goto').onclick=()=>$('calls').scrollIntoView();
+
+/* formatação */
+try{document.execCommand('defaultParagraphSeparator',false,'p')}catch{}
+const inBody=()=>{const s=getSelection();return s.rangeCount&&$('body').contains(s.anchorNode)?s.getRangeAt(0).cloneRange():null};
+const restore=()=>{$('body').focus();if(range){const s=getSelection();s.removeAllRanges();s.addRange(range)}};
+const anchor=()=>{const n=range?.startContainer;return(n?.nodeType===1?n:n?.parentElement)?.closest?.('#body a')};
+document.addEventListener('selectionchange',()=>{if(!open)return;const r=inBody();if(!r)return;range=r;
+  document.querySelectorAll('#tools [data-c]').forEach(b=>{if(!/do$/.test(b.dataset.c))b.setAttribute('aria-pressed',document.queryCommandState(b.dataset.c))});
+  const f=String(document.queryCommandValue('formatBlock')).toLowerCase();document.querySelectorAll('#tools [data-b]').forEach(b=>b.setAttribute('aria-pressed',f===b.dataset.b))});
+$('tools').onmousedown=e=>{if(e.target.closest('button')&&!e.target.closest('form'))e.preventDefault()};
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c){restore();document.execCommand(b.dataset.c);bodyChanged()}
+  if(b.dataset.b){restore();const on=String(document.queryCommandValue('formatBlock')).toLowerCase()===b.dataset.b;document.execCommand('formatBlock',false,on?'p':b.dataset.b);bodyChanged()}
+  if(b.id==='lnk')askLink();if(b.id==='pic')$('file').click()
+};
+function askLink(){$('linkf').hidden=!$('linkf').hidden;if(!$('linkf').hidden){$('url').value=anchor()?.getAttribute('href')||'';$('url').focus()}else restore()}
+$('linkf').onsubmit=e=>{e.preventDefault();let u=$('url').value.trim();if(!u)return;if(!/^(https?:|mailto:)/i.test(u))u=(/^[^\s/]+@[^\s/]+$/.test(u)?'mailto:':'https://')+u;
+  const a=anchor();restore();
+  if(a)a.setAttribute('href',u);else if(!range||range.collapsed)document.execCommand('insertHTML',false,`<a href="${esc(u)}">${esc(u)}</a>`);else document.execCommand('createLink',false,u);
+  $('linkf').hidden=true;bodyChanged()};
+$('unlink').onclick=()=>{const a=anchor();if(a)a.replaceWith(...a.childNodes);else{restore();document.execCommand('unlink')}$('linkf').hidden=true;bodyChanged()};
+$('body').oninput=bodyChanged;
+$('body').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();askLink()}};
+$('body').onfocus=()=>{if(!$('body').firstChild)$('body').innerHTML='<p><br></p>'};
+$('body').onpaste=e=>{const c=e.clipboardData;if(!c||[...c.files].some(f=>f.type.startsWith('image/'))&&!c.getData('text/plain'))return;
+  e.preventDefault();const h=c.getData('text/html');
+  document.execCommand('insertHTML',false,h?safe(h):c.getData('text/plain').split(/\n{2,}/).map((t,i,a)=>a.length>1?`<p>${esc(t).replace(/\n/g,'<br>')}</p>`:esc(t).replace(/\n/g,'<br>')).join(''));lock();bodyChanged()};
+
+/* imagens */
+$('file').onchange=async e=>{const f=[...e.target.files];e.target.value='';await upload(f)};
+async function upload(files){
+  files=files.filter(f=>f.type.startsWith('image/'));if(!files.length||!open)return;const id=open;
+  if(!assets){$('save').textContent='As imagens ainda não estão disponíveis. Tente de novo em instantes.';return}
+  for(const f of files){$('save').textContent=`Enviando ${f.name}…`;
+    try{const r=await assets.upload(f);
+      if(open===id)insert(r.id,f.name)}
+    catch(x){$('save').textContent=`${f.name} não foi enviada. ${x?.message||'Tente de novo.'}`;return}}
+  say();
+}
+function insert(id,name){
+  const f=document.createElement('figure');f.contentEditable='false';const i=new Image;i.src=blob(id);i.alt=name||'';f.append(i);
+  let n=range?.startContainer;while(n&&n!==$('body')&&n.parentNode!==$('body'))n=n.parentNode;
+  if(n&&n!==$('body')&&$('body').contains(n))n.after(f);else $('body').append(f);
+  if(!f.nextSibling){const p=document.createElement('p');p.innerHTML='<br>';f.after(p)}bodyChanged();
+}
+addEventListener('dragover',e=>{if(open&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();$('ed').classList.add('drag')}});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('ed').classList.remove('drag')});
+addEventListener('drop',e=>{if(!open||!e.dataTransfer.files.length)return;e.preventDefault();$('ed').classList.remove('drag');upload([...e.dataTransfer.files])});
+addEventListener('paste',e=>{if(!open)return;const c=e.clipboardData,f=[...c.files].filter(x=>x.type.startsWith('image/'));if(f.length&&!c.getData('text/plain')){e.preventDefault();upload(f)}});
+
+/* chamadas */
+$('addc').onclick=()=>{addCall();$('clist').lastElementChild.querySelector('textarea').focus()};
+$('clist').oninput=e=>{const k=e.target.dataset.k,box=e.target.closest('.call');if(!k)return;let one;
+  const L=arr(cur().calls).map(c=>{if(c.id!==box.dataset.c)return c;one={...c,[k]:e.target.value};if(k==='status'&&one.status==='posted'&&!one.date)one.date=today();return one});
+  patch(open,{calls:L});box.querySelector('.r2 span').textContent=len(one);box.querySelector('.hash').innerHTML=hashes(one);box.querySelector('[data-k=date]').value=one.date||''};
+$('clist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.call').dataset.c,c=cur().calls.find(x=>x.id===id);
+  if(b.dataset.a==='more'){more.add(id);b.closest('.hash').innerHTML=hashes(c)}
+  if(b.dataset.h){const x={...c,text:toggleHash(c.text,b.dataset.h)},box=b.closest('.call');patch(open,{calls:cur().calls.map(y=>y.id===id?x:y)});box.querySelector('textarea').value=x.text;box.querySelector('.r2 span').textContent=len(x);box.querySelector('.hash').innerHTML=hashes(x);box.querySelector(`[data-h="${CSS.escape(b.dataset.h)}"]`)?.focus()}
+  if(b.dataset.a==='cp')flash(b,await copyText(c.text));
+  if(b.dataset.a==='rm'&&(!c.text||await ask('Excluir esta chamada?','O texto da chamada será apagado.'))){patch(open,{calls:cur().calls.filter(x=>x.id!==id)});drawCalls()}};
+
+/* copiar */
+function flash(b,ok){const t=b.dataset.l||(b.dataset.l=b.textContent);b.textContent=ok?'Copiado':'Não foi possível copiar';setTimeout(()=>b.textContent=t,1800)}
+async function copyText(text,html){
+  try{if(html&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);else await navigator.clipboard.writeText(text);return true}
+  catch{let ok=false;const h=e=>{e.preventDefault();e.stopPropagation();e.clipboardData.setData('text/plain',text);if(html)e.clipboardData.setData('text/html',html);ok=true};document.addEventListener('copy',h,true);try{document.execCommand('copy')}catch{}document.removeEventListener('copy',h,true);return ok}
+}
+$('copy').onclick=async()=>{const d=document.createElement('div');d.innerHTML=safe($('body').innerHTML);
+  d.querySelectorAll('figure,img').forEach(f=>{if(!f.isConnected&&!d.contains(f))return;const i=f.matches('img')?f:f.querySelector('img'),p=document.createElement('p');p.textContent=`[Imagem: ${i?.alt||'sem nome'}]`;f.replaceWith(p)});
+  const t=[...d.childNodes].map(n=>n.textContent).join('\n\n');flash($('copy'),await copyText(t,d.innerHTML))};
+
+/* excluir */
+let answer=null;
+function ask(t,p){$('dt').textContent=t;$('dp').textContent=p;$('dlg').showModal();return new Promise(r=>answer=r)}
+$('dy').onclick=()=>{answer?.(true);answer=null;$('dlg').close()};$('dn').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{answer?.(false);answer=null};
+$('del').onclick=async()=>{const id=open,p=cur();if(!await ask('Excluir este texto?','O texto, as imagens e as chamadas somem de vez. Para guardar o histórico, mude a etapa para Cancelado.'))return;
+  gone.add(id);delete pend[id];
+  try{if(!db)throw 0;if(!fresh.has(id)||busy.has(id))await db.doc('posts/'+id).delete();posts.delete(id);close();arr(p.images).forEach(i=>assets?.delete(i.id).catch(()=>{}))}
+  catch{gone.delete(id);$('save').textContent='Não foi possível excluir. Tente de novo.'}};
+
+/* quadro */
+$('new').onclick=()=>show(create(''));
+$('q').oninput=render;
+$('flist').onchange=e=>{const t=e.target.dataset.f;ftags.has(t)?ftags.delete(t):ftags.add(t);render()};
+$('fq').oninput=render;$('fclear').onclick=()=>{ftags.clear();$('fq').value='';$('filters').open=false;render()};
+addEventListener('click',e=>{if($('filters').open&&!e.composedPath().includes($('filters')))$('filters').open=false});
+$('filters').onkeydown=e=>{if(e.key==='Escape'){$('filters').open=false;$('filters').firstElementChild.focus()}};
+$('home').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)show(c.dataset.id,c.dataset.call)});
+$('home').addEventListener('keydown',e=>{const i=e.target;if(i.classList.contains('add')&&e.key==='Enter'&&i.value.trim()){const t=i.value.trim();i.value='';create(t,i.dataset.s);render()}});
+let dragId=null;
+$('artigos').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c){dragId=c.dataset.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','')}});
+const clear=()=>document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+$('artigos').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(dragId&&c){e.preventDefault();if(!c.classList.contains('over')){clear();c.classList.add('over')}}});
+$('artigos').addEventListener('drop',e=>{const c=e.target.closest('.col');if(dragId&&c){e.preventDefault();setStatus(dragId,c.dataset.s);dragId=null;render()}});
+addEventListener('dragend',()=>{const had=dragId;dragId=null;clear();if(had)render()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&open&&!$('dlg').open){if(!$('linkf').hidden){$('linkf').hidden=true;restore()}else close()}});
+const route=()=>{const h=location.hash.slice(1);view=['artigos','divulgacao','painel'].includes(h)?h:'artigos';if(open)close();else render()};
+addEventListener('hashchange',route);
+
+/* dados */
+async function boot(st={}){
+  if(st.pend){for(const[id,f]of Object.entries(st.pend)){pend[id]=f;posts.set(id,{...st.full?.[id],...f})}(st.fresh||[]).forEach(i=>fresh.add(i))}
+  let want=st.open;route();if(want&&posts.has(want)){show(want);want=null}
+  const t=setTimeout(()=>warn('Seus textos estão demorando para carregar. Continuo tentando.'),10000);
+  const C=window.claude;
+  C?.use?.('assets').then(a=>assets=a).catch(()=>{});
+  db=await C?.use?.('db').catch(()=>null)||null;
+  if(!db){clearTimeout(t);warn('Não consegui acessar seus textos salvos. Abra esta página pelo Claude, com a sua conta. O que for escrito aqui agora não fica guardado.');return}
+  db.collection('subjects').onSnapshot(s=>{subj=new Map(s.docs.map(d=>[d.id,d.data()]).filter(x=>x[1]?.name));if(open)drawTags();else if(!dragId)render()},()=>{});
+  db.collection('posts').onSnapshot(s=>{
+    const next=new Map;
+    for(const d of s.docs)if(!gone.has(d.id))next.set(d.id,busy.has(d.id)&&posts.has(d.id)?posts.get(d.id):{...d.data(),...pend[d.id]});
+    for(const id of new Set([...Object.keys(pend),...busy,...fresh,...(open?[open]:[])]))if(posts.has(id)&&!next.has(id)&&!gone.has(id))next.set(id,posts.get(id));
+    const old=open&&posts.get(open);
+    if(old&&(pend[open]||busy.has(open)||(next.get(open)?.updatedAt||0)<=(old.updatedAt||0)))next.set(open,old);
+    posts=next;
+    if(!s.metadata.fromCache){loaded=true;clearTimeout(t);warn('')}
+    if(open&&posts.get(open)!==old)fill();
+    if(want&&posts.has(want)){show(want);want=null}
+    if(!dragId)render();
+  },()=>{clearTimeout(t);warn('A conexão com seus textos caiu. Recarregue a página antes de continuar escrevendo.')});
+  flush();
+}
+const H=window.claude?.hot;
+H?.snapshot?.(()=>({open,pend,fresh:[...fresh],full:Object.fromEntries(Object.keys(pend).map(i=>[i,posts.get(i)]))}));
+H?.ready?H.ready(d=>boot(d||{})):boot(H?.data||{});
+}
+</script>
+</body>
+</html>
