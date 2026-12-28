@@ -3,25 +3,27 @@
 <head>
 <meta charset="utf-8">
 <title>Text Board</title>
-<meta name="description" content="Painel editorial minimalista para organizar textos de newsletter: etapas, editor, divulgação com hashtags e evolução. Versão de demonstração.">
+<meta name="description" content="Painel minimalista para organizar textos de qualquer tipo, da ideia à publicação. Em modo claro e escuro. Versão de demonstração.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700&display=swap">
+<script>try{const m=localStorage.getItem('textboard-modo');if(m==='light'||m==='dark')document.documentElement.dataset.modo=m}catch{}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#000,#f4f4f4);--mute:light-dark(#6e6e6e,#a0a0a0);--line:light-dark(#e6e6e6,#2e2e2e);--soft:light-dark(#f3f3f3,#1f1f1f);--blue:light-dark(#3a4fe0,#93a1ff);--red:light-dark(#c4182f,#ff8593)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#000,#f4f4f4);--mute:light-dark(#6e6e6e,#a0a0a0);--line:light-dark(#e6e6e6,#2e2e2e);--soft:light-dark(#f3f3f3,#1f1f1f);--pink:light-dark(#d6246e,#ff8fbe);}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-modo=light]{color-scheme:light}:root[data-modo=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.025em;font-weight:800}
-a{color:var(--blue)}
+a{color:var(--pink)}
 .wrap{max-width:1440px;margin:auto;padding:0 clamp(16px,2.4vw,32px) 112px}
 .btn{height:44px;padding:0 18px;border-radius:22px;background:var(--soft);font-weight:700;font-size:15px;white-space:nowrap}
 .btn.k{background:var(--ink);color:var(--bg)}.btn:hover{opacity:.8}
 .fld{width:100%;height:44px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:0}
-.fld:focus{outline:0;border-color:var(--blue);box-shadow:0 1px var(--blue)}
+.fld:focus{outline:0;border-color:var(--pink);box-shadow:0 1px var(--pink)}
 select.fld{background:var(--bg)}
 .tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:13px;line-height:20px;color:#000;overflow-wrap:anywhere}
 .mute{color:var(--mute)}
@@ -35,6 +37,8 @@ select.fld{background:var(--bg)}
 #top h1{font-size:clamp(32px,4vw,40px);margin-right:auto}
 #top h1 span{color:var(--mute);opacity:.6;margin-left:.2em}
 #q{width:180px}
+#modo{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center}#modo:hover{color:var(--pink)}#modo .sol,#modo.esc .lua{display:none}#modo.esc .sol{display:block}
+@media(max-width:480px){#q{flex:1}}
 nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin-bottom:24px}
 nav a{color:var(--mute);text-decoration:none;font-weight:700;font-size:17px;line-height:44px}
 nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
@@ -43,15 +47,19 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 #filters summary::-webkit-details-marker{display:none}#filters.has summary{background:var(--ink);color:var(--bg)}
 #fbox{position:absolute;right:0;top:50px;z-index:8;width:270px;max-width:calc(100vw - 32px);background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0002;padding:8px 14px}
 #flist{max-height:300px;overflow-y:auto}#flist label{display:flex;align-items:center;gap:10px;min-height:42px;cursor:pointer;font-size:15px}
-#flist input{width:18px;height:18px;accent-color:var(--blue);flex:none}#flist em{margin-left:auto;font-style:normal;color:var(--mute)}
+#flist input{width:18px;height:18px;accent-color:var(--pink);flex:none}#flist em{margin-left:auto;font-style:normal;color:var(--mute)}
 @media(max-width:560px){#filters{margin-left:0}#fbox{right:auto;left:0}}
-#new{position:fixed;right:max(24px,env(safe-area-inset-right,0px));bottom:24px;z-index:6;display:flex;align-items:center;gap:10px;height:56px;padding:0 24px 0 20px;border-radius:28px;background:var(--blue);color:var(--bg);font-weight:700;font-size:16px;box-shadow:0 6px 20px #0003}#new:hover{filter:brightness(1.1)}
+#new{position:fixed;right:max(24px,env(safe-area-inset-right,0px));bottom:24px;z-index:6;display:flex;flex-direction:row-reverse;align-items:center;height:56px;min-width:56px;border-radius:28px;background:var(--pink);color:var(--bg);font-weight:700;font-size:16px;box-shadow:0 6px 20px #0003;overflow:hidden}
+#new svg{flex:none;margin:18px}#new span{max-width:0;opacity:0;white-space:nowrap;transition:max-width .22s ease-out,opacity .16s,margin .22s ease-out}
+#new:focus-visible span{max-width:110px;opacity:1;margin:0 -6px 0 22px}
+@media(hover:hover){#new:hover span{max-width:110px;opacity:1;margin:0 -6px 0 22px}}
 </style>
 <div class="wrap" id="home">
   <header id="top"><h1>Text Board<span id="total"></span></h1>
     <input class="fld" id="q" type="search" placeholder="Buscar" aria-label="Buscar nos textos">
+    <button id="modo"><svg class="lua" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M17 12.2A7.5 7.5 0 0 1 7.8 3 7.5 7.5 0 1 0 17 12.2Z"/></svg><svg class="sol" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.5v1.6M10 16.9v1.6M1.5 10h1.6M16.9 10h1.6M4 4l1.1 1.1M14.9 14.9 16 16M4 16l1.1-1.1M14.9 5.1 16 4"/></svg></button>
 </header>
-  <button id="new"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg>Novo texto</button>
+  <button id="new" aria-label="Novo texto"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg><span>Novo texto</span></button>
   <nav aria-label="Partes do painel"><a href="#artigos">Artigos</a><a href="#divulgacao">Divulgação</a><a href="#painel">Evolução</a><details id="filters"><summary><span id="fl">Filtrar por assunto</span><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></summary><div id="fbox"><input class="fld" id="fq" placeholder="Buscar assunto" aria-label="Buscar assunto" autocomplete="off"><div id="flist"></div><button class="lk" id="fclear">Limpar filtro</button></div></details></nav>
   <p class="note" id="demo">Demonstração com textos de exemplo. O que você escrever fica só neste navegador. <button class="lk" id="reset" style="margin:0 0 0 6px;min-height:32px">Restaurar exemplos</button></p>
   <p class="note" id="warn" role="status" hidden></p>
@@ -61,7 +69,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 .col{display:flex;flex-direction:column;min-height:420px}
 .col>h2{display:flex;justify-content:space-between;gap:8px;font-size:19px;padding:0 2px 9px;border-bottom:2px solid var(--ink)}
 .col>h2 span{color:var(--mute);font-weight:500}
-.col.now>h2{color:var(--blue);border-color:var(--blue)}.col.now>h2 span{color:inherit}
+.col.now>h2{color:var(--pink);border-color:var(--pink)}.col.now>h2 span{color:inherit}
 .col.over{background:var(--soft)}
 .card{display:block;width:100%;text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);min-height:44px;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}
 .card:hover{background:var(--soft)}
@@ -69,7 +77,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 .card b{font-weight:500;display:block}
 .card .m{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px;font-size:13px;color:var(--mute);align-items:center}
 .add{width:100%;height:44px;border:0;border-bottom:1px solid var(--line);background:none;padding:0 6px;border-radius:0}
-.add:focus{outline:0;border-color:var(--blue)}.add::placeholder{color:var(--mute)}
+.add:focus{outline:0;border-color:var(--pink)}.add::placeholder{color:var(--mute)}
 .lines{flex:1;min-height:44px;background:repeating-linear-gradient(transparent 0 43px,var(--line) 43px 44px)}
 #some{margin-top:44px}#some .col{min-height:220px}
 @media(max-width:480px){.col,#some .col{min-height:0}.lines{flex:none}}
@@ -78,7 +86,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
   <main id="divulgacao" class="view" hidden><div class="cols" id="promo"></div></main>
 <style>
 #figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:28px 24px;margin:0 0 52px}
-#figs div{border-top:2px solid var(--ink);padding-top:10px}#figs div:first-child{border-color:var(--blue);color:var(--blue)}
+#figs div{border-top:2px solid var(--ink);padding-top:10px}#figs div:first-child{border-color:var(--pink);color:var(--pink)}
 #figs strong{display:block;font-size:clamp(38px,3.6vw,48px);line-height:1;letter-spacing:-.04em;font-weight:800}
 #figs span{font-size:16px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:48px}
@@ -86,7 +94,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 #months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;height:260px;margin-top:20px}
 #months div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;gap:4px}
 #months i{display:block;background:var(--ink);border-radius:3px 3px 0 0;min-height:1px}
-#months div:last-child i{background:var(--blue)}#months div:last-child{color:var(--blue);font-weight:700}
+#months div:last-child i{background:var(--pink)}#months div:last-child{color:var(--pink);font-weight:700}
 .bar{display:grid;grid-template-columns:minmax(0,130px) 1fr 28px;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);font-size:15px}
 .bar i{display:block;height:14px;border-radius:3px}.bar em{font-style:normal;text-align:right}
 </style>
@@ -102,7 +110,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 #grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(28px,4vw,64px);align-items:start;padding-top:12px}
 #write{max-width:720px;width:100%;justify-self:center}
 #side{display:grid;gap:26px;position:sticky;top:68px;max-height:calc(100vh - 80px);overflow-y:auto;overscroll-behavior:contain;padding:2px 6px 24px 2px;scrollbar-width:thin}
-#goto{display:none;font-weight:700;color:var(--blue)}
+#goto{display:none;font-weight:700;color:var(--pink)}
 @media(max-width:1000px){#grid{grid-template-columns:minmax(0,1fr) 264px;gap:26px}}
 @media(max-width:660px){#grid{grid-template-columns:minmax(0,1fr)}#side{position:static;max-height:none;overflow:visible;padding:0}#calls{scroll-margin-top:130px}#goto{display:block}}
 #title,#sub{display:block;width:100%;border:0;background:none;resize:none;padding:0;overflow:hidden;border-radius:0}
@@ -124,9 +132,9 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 #tags,#sugg div{display:flex;flex-wrap:wrap;gap:0 6px}#tags{padding-top:6px;max-height:178px;overflow-y:auto}#tags:empty{display:none}
 #tags button,#sugg button{min-height:36px}#sugg p{margin:8px 0 0;font-size:14px}
 .tag.no{background:none!important;color:var(--ink);box-shadow:inset 0 0 0 1px var(--mute)}
-.lk{font-size:14px;font-weight:700;color:var(--blue);min-height:36px;margin-right:14px}
-.lk.r{color:var(--red)}
-#ed.drag #body{outline:2px dashed var(--blue);outline-offset:8px;border-radius:6px}
+.lk{font-size:14px;font-weight:700;color:var(--pink);min-height:36px;margin-right:14px}
+.lk.r{color:var(--mute)}
+#ed.drag #body{outline:2px dashed var(--pink);outline-offset:8px;border-radius:6px}
 .call{padding:8px 0 16px;border-bottom:1px solid var(--line)}
 .call .r1{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:4px 14px}
 .call textarea{width:100%;min-height:210px;font-size:15px;border:0;border-radius:10px;background:var(--soft);padding:14px;margin:14px 0 6px;resize:vertical;display:block}
@@ -144,7 +152,7 @@ dialog::backdrop{background:#0007}dialog p{margin:10px 0 22px}dialog div{display
         <label>Planejado para<input class="fld" type="date" id="due"></label>
         <label id="ldone">Concluído em<input class="fld" type="date" id="doneAt"></label>
         <label id="lpub">Publicado em<input class="fld" type="date" id="pubAt"></label>
-        <label>Link no Substack<input class="fld" id="link" inputmode="url" placeholder="Cole o link do post"></label></div><input type="file" id="file" accept="image/*" multiple hidden>
+        <label>Link do texto publicado<input class="fld" id="link" inputmode="url" placeholder="Cole o link"></label></div><input type="file" id="file" accept="image/*" multiple hidden>
       <textarea id="title" rows="1" placeholder="Título" aria-label="Título"></textarea>
       <textarea id="sub" rows="1" placeholder="Subtítulo" aria-label="Subtítulo"></textarea>
       <div id="tools" role="toolbar" aria-label="Formatação">
@@ -177,17 +185,17 @@ const chamada=(id,status,text,date='')=>({id,channel:'LinkedIn',status,text,date
 const exemplos=()=>{
   const L=[
     {title:'O botão que ninguém encontra',sub:'Um passeio pela tela de pagamento de um aplicativo de padaria',status:'dev',tags:['Usabilidade','Interface'],due:daqui(4),body:'<p>Na padaria inventada deste exemplo, o botão de pagar fica no fim de uma tela comprida. <b>Quem está com pressa não rola a página.</b></p><h2>O que observar primeiro</h2><p>Antes de mudar a cor do botão, vale perguntar <i>onde</i> a pessoa espera encontrá-lo.</p><ul><li>A ação principal aparece sem rolar?</li><li>O nome do botão diz o que vai acontecer?</li><li>Existe um caminho de volta?</li></ul><blockquote>Clareza costuma resolver antes da estética.</blockquote><p>No próximo rascunho entram as telas de antes e depois.</p>',calls:[chamada('c1','draft','Você já procurou um botão que estava na sua frente?\n\nEscrevi sobre como a posição de uma ação muda o caminho de quem usa.\n\n#UXDesign #Usabilidade')]},
-    {title:'Três perguntas antes de abrir o Figma',status:'plan',tags:['Processo'],due:daqui(12)},
+    {title:'Legendas para a semana de inauguração',status:'plan',tags:['Redes sociais'],due:daqui(12)},
     {title:'Formulário longo precisa ser cansativo?',status:'plan',tags:['Usabilidade','Pesquisa'],due:daqui(20)},
     {title:'Anotações de uma entrevista que deu errado',sub:'O que aprendi quando o roteiro não funcionou',status:'rev',tags:['Pesquisa'],due:daqui(2),n:640},
-    {title:'Espaço em branco também informa',status:'done',tags:['Interface'],doneAt:dia(0,6),n:710},
+    {title:'Roteiro do vídeo de apresentação',status:'done',tags:['Roteiro'],doneAt:dia(0,6),n:710},
     {title:'Como organizo minhas referências',status:'pub',tags:['Processo'],doneAt:dia(-1,18),pubAt:dia(-1,20),n:820,calls:[chamada('c2','posted','Minhas referências viviam perdidas em pastas. Contei como arrumei a bagunça.\n\n#Design #Aprendizagem',dia(-1,21))]},
     {title:'O que um cardápio ensina sobre hierarquia',status:'pub',tags:['Interface','Tipografia'],doneAt:dia(-1,7),pubAt:dia(-1,9),n:930,calls:[chamada('c3','ready','Um bom cardápio guia o olhar sem você perceber.\n\n#UIDesign #Tipografia')]},
     {title:'Primeiro teste com usuários, sem drama',status:'pub',tags:['Pesquisa','Usabilidade'],doneAt:dia(-2,14),pubAt:dia(-2,15),n:780,calls:[chamada('c4','posted','Cinco pessoas, uma tarefa e muito silêncio.\n\n#PesquisaUX',dia(-2,16))]},
     {title:'Por que comecei a escrever',status:'pub',tags:['Processo'],doneAt:dia(-4,10),pubAt:dia(-4,10),n:520},
     {title:'Tendências para o ano que vem',status:'off',tags:['Interface']},
     {title:'Entrevistar quem projeta placas de rua',status:'some',tags:['Pesquisa']}];
-  return Object.fromEntries(L.map(({n,...x},i)=>['ex'+i,{sub:'',tags:[],images:[],calls:[],due:'',doneAt:'',pubAt:'',link:'',createdAt:i+1,updatedAt:i+1,...x,words:n||(x.body?x.body.replace(/<[^>]+>/g,' ').trim().split(/\s+/).length:0),body:x.body||(n?'<p>Texto de exemplo. Na demonstração, só o artigo “O botão que ninguém encontra” está escrito.</p>':'')}]));
+  return Object.fromEntries(L.map(({n,...x},i)=>['ex'+i,{sub:'',tags:[],images:[],calls:[],due:'',doneAt:'',pubAt:'',link:'',createdAt:i+1,updatedAt:i+1,...x,words:n||(x.body?x.body.replace(/<[^>]+>/g,' ').trim().split(/\s+/).length:0),body:x.body||(n?'<p>Texto de exemplo. Na demonstração, só “O botão que ninguém encontra” está escrito.</p>':'')}]));
 };
 let D;try{D=JSON.parse(localStorage.getItem(CHAVE))}catch{}
 if(!D?.posts)D={posts:exemplos(),subjects:{}};
@@ -301,7 +309,7 @@ function render(){
   if(view==='painel'){
     const P=[...posts.values()], c=(...s)=>P.filter(p=>s.includes(p.status)).length;
     const live=P.filter(p=>p.status!=='off'), words=live.reduce((s,p)=>s+(+p.words||0),0);
-    $('figs').innerHTML=[[c('done','pub'),'concluídos'],[c('pub'),'publicados no Substack'],[c('dev','rev'),'em produção'],[c('plan'),'planejados'],[c('some'),'para algum dia'],[c('off'),'cancelados'],[words.toLocaleString('pt-BR'),'palavras escritas'],[P.filter(p=>arr(p.calls).some(x=>x.status==='posted')).length,'divulgados em outras redes']].map(([v,t])=>`<div><strong>${v}</strong><span>${t}</span></div>`).join('');
+    $('figs').innerHTML=[[c('done','pub'),'concluídos'],[c('pub'),'publicados'],[c('dev','rev'),'em produção'],[c('plan'),'planejados'],[c('some'),'para algum dia'],[c('off'),'cancelados'],[words.toLocaleString('pt-BR'),'palavras escritas'],[P.filter(p=>arr(p.calls).some(x=>x.status==='posted')).length,'divulgados em outras redes']].map(([v,t])=>`<div><strong>${v}</strong><span>${t}</span></div>`).join('');
     const now=new Date(), M=Array.from({length:12},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-11+i,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return{l:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.',''),n:P.filter(p=>(p.status==='done'||p.status==='pub')&&String(p.doneAt).startsWith(k)).length}}), mx=Math.max(4,...M.map(m=>m.n));
     $('months').innerHTML=M.map(m=>`<div><span>${m.n||''}</span><i style="height:${m.n/mx*78}%"></i><span>${m.l}</span></div>`).join('');
     const T={};live.forEach(p=>arr(p.tags).forEach(t=>T[t]=(T[t]||0)+1));const S=Object.entries(T).sort((x,y)=>y[1]-x[1]).slice(0,12), tm=S[0]?.[1]||1;
@@ -382,7 +390,7 @@ function drawCalls(){
 <textarea id="ct-${i}" data-k="text" aria-label="Texto da chamada" placeholder="Como você vai chamar as pessoas para ler?">${esc(c.text)}</textarea>
 <div class="hash" id="ha-${i}">${hashes(c)}</div>
 <input class="fld" id="cu-${i}" data-k="url" inputmode="url" placeholder="Link da postagem" aria-label="Link da postagem" value="${esc(c.url)}">
-<div class="r2"><button class="lk" data-a="cp">Copiar chamada</button><button class="lk r" data-a="rm">Excluir</button><span class="mute">${len(c)}</span></div></div>`}).join('')||'<p class="mute">Escreva aqui o post que leva as pessoas para o texto no Substack.</p>';
+<div class="r2"><button class="lk" data-a="cp">Copiar chamada</button><button class="lk r" data-a="rm">Excluir</button><span class="mute">${len(c)}</span></div></div>`}).join('')||'<p class="mute">Opcional: escreva aqui o post que convida as pessoas para ler este texto.</p>';
 }
 const len=c=>{const n=(c.text||'').length;return n.toLocaleString('pt-BR')+(c.channel==='LinkedIn'?' de 3.000':'')+' caracteres'};
 function show(id,call){
@@ -490,6 +498,10 @@ $('del').onclick=async()=>{const id=open,p=cur();if(!await ask('Excluir este tex
   catch{gone.delete(id);$('save').textContent='Não foi possível excluir. Tente de novo.'}};
 
 /* quadro */
+const escuro=()=>getComputedStyle(document.documentElement).colorScheme==='dark'||(!/^(light|dark)$/.test(getComputedStyle(document.documentElement).colorScheme)&&matchMedia('(prefers-color-scheme:dark)').matches);
+const pintaModo=()=>{const e=escuro(),t=e?'Usar modo claro':'Usar modo escuro';$('modo').classList.toggle('esc',e);$('modo').title=t;$('modo').setAttribute('aria-label',t)};
+$('modo').onclick=()=>{const m=escuro()?'light':'dark';document.documentElement.dataset.modo=m;try{localStorage.setItem('textboard-modo',m)}catch{}pintaModo()};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',pintaModo);new MutationObserver(pintaModo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});pintaModo();
 $('new').onclick=()=>show(create(''));
 $('q').oninput=render;
 $('flist').onchange=e=>{const t=e.target.dataset.f;ftags.has(t)?ftags.delete(t):ftags.add(t);render()};
