@@ -1,10 +1,10 @@
 # Painel de textos para newsletter
 
-Painel para organizar os textos de uma newsletter, da primeira ideia até a divulgação. Esta é a versão de demonstração, com textos fictícios.
+Painel para organizar os textos, da primeira ideia até a divulgação. Esta é a versão de demonstração, com textos fictícios.
 
 ## O problema
 
-Escrever para o Substack e divulgar no LinkedIn deixava rascunhos, datas e chamadas espalhados. O painel junta tudo em um lugar só.
+Escrever para o Substack e divulgar no LinkedIn deixava rascunhos espalhados. O painel junta tudo em um lugar só.
 
 ## O que dá para fazer
 
