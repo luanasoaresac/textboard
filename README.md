@@ -17,17 +17,28 @@ Quem escreve com frequência acaba com rascunhos, datas e ideias espalhados. O p
 - Marcar assuntos e filtrar os textos por eles
 - Ver a evolução: textos concluídos por mês, palavras escritas e assuntos mais citados
 - Alternar entre modo claro e escuro
-- Se quiser, preparar ao lado do texto um post de divulgação, com sugestões de hashtags para o LinkedIn
+- Se quiser, preparar ao lado do texto o post de divulgação para LinkedIn, Instagram, Threads ou Twitter (X), com sugestões de hashtag e aviso de limite de caracteres
 
 ## Como funciona
 
-A página inteira está no `index.html`, em HTML, CSS e JavaScript, sem etapa de instalação. Na demonstração, o que o visitante escreve fica guardado só no navegador dele. O botão "Restaurar exemplos" volta ao estado inicial.
+A página inteira está no `index.html`, em HTML, CSS e JavaScript, sem etapa de instalação. Na demonstração, o que o visitante escreve fica guardado só no navegador dele. Em "Sobre a demo", o botão "Restaurar exemplos" volta ao estado inicial. As sugestões de hashtag seguem regras escritas na própria página: nenhum texto é enviado para fora.
 
 ## Como foi feito
 
 Definição do problema, requisitos e decisões de interface são meus. O código foi escrito com o Claude, em conversa: eu descrevia o que precisava, testava e pedia os ajustes.
 
 ## Versões
+
+### Versão 3, dezembro de 2026
+
+- **Hashtags por rede:** o painel lê título, subtítulo, texto e assuntos e sugere hashtags para a rede escolhida. A pessoa usa, ignora ou digita as próprias
+- **Limite de caracteres:** um anel enche conforme a pessoa escreve. Perto do fim aparece quanto falta e, se passar, o número fica vermelho e negativo
+- **Exclusão mais segura:** a confirmação tem botões do mesmo tamanho, com o de excluir em vermelho e uma lixeira. Clicar fora fecha sem mudar nada
+- **Link da postagem:** saiu da tela de escrita e foi para a aba Divulgação, onde é útil depois de postar
+- **Redes mais enxutas:** ficaram LinkedIn, Instagram, Threads e Twitter (X)
+- **Modo claro e escuro no editor:** agora dá para trocar sem sair do texto
+- **Aviso da demonstração:** virou um botão flutuante, que abre e fecha
+- **Ajustes visuais:** mais respiro entre a seta e a borda nos campos de seleção
 
 ### Versão 2, dezembro de 2026
 

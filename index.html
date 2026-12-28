@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700&display=swap">
 <script>try{const m=localStorage.getItem('textboard-modo');if(m==='light'||m==='dark')document.documentElement.dataset.modo=m}catch{}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#000,#f4f4f4);--mute:light-dark(#6e6e6e,#a0a0a0);--line:light-dark(#e6e6e6,#2e2e2e);--soft:light-dark(#f3f3f3,#1f1f1f);--pink:light-dark(#d6246e,#ff8fbe);}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#000,#f4f4f4);--mute:light-dark(#6e6e6e,#a0a0a0);--line:light-dark(#e6e6e6,#2e2e2e);--soft:light-dark(#f3f3f3,#1f1f1f);--pink:light-dark(#d6246e,#ff8fbe);--warn:light-dark(#a85400,#ffb347);--red:light-dark(#e0142d,#ff4a55);}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-modo=light]{color-scheme:light}:root[data-modo=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -24,7 +24,8 @@ a{color:var(--pink)}
 .btn.k{background:var(--ink);color:var(--bg)}.btn:hover{opacity:.8}
 .fld{width:100%;height:44px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:0}
 .fld:focus{outline:0;border-color:var(--pink);box-shadow:0 1px var(--pink)}
-select.fld{background:var(--bg)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 16px center!important;text-overflow:ellipsis}
+select.fld{background-color:var(--bg);background-position:right 6px center!important;padding-right:24px}option{background:var(--bg);color:var(--ink)}
 .tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:13px;line-height:20px;color:#000;overflow-wrap:anywhere}
 .mute{color:var(--mute)}
 .note{background:var(--soft);border-radius:10px;padding:12px 16px;margin:0 0 20px;font-size:15px}
@@ -37,7 +38,7 @@ select.fld{background:var(--bg)}
 #top h1{font-size:clamp(32px,4vw,40px);margin-right:auto}
 #top h1 span{color:var(--mute);opacity:.6;margin-left:.2em}
 #q{width:180px}
-#modo{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center}#modo:hover{color:var(--pink)}#modo .sol,#modo.esc .lua{display:none}#modo.esc .sol{display:block}
+.modo{flex:none;width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center}.modo:hover{color:var(--pink)}.modo .sol,.modo.esc .lua{display:none}.modo.esc .sol{display:block}
 @media(max-width:480px){#q{flex:1}}
 nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin-bottom:24px}
 nav a{color:var(--mute);text-decoration:none;font-weight:700;font-size:17px;line-height:44px}
@@ -53,15 +54,19 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 #new svg{flex:none;margin:18px}#new span{max-width:0;opacity:0;white-space:nowrap;transition:max-width .22s ease-out,opacity .16s,margin .22s ease-out}
 #new:focus-visible span{max-width:110px;opacity:1;margin:0 -6px 0 22px}
 @media(hover:hover){#new:hover span{max-width:110px;opacity:1;margin:0 -6px 0 22px}}
+#sobre{position:fixed;left:max(24px,env(safe-area-inset-left,0px));bottom:30px;z-index:6}
+#sbtn{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--bg);border:1px solid var(--line);box-shadow:0 4px 14px #0002;font-weight:700;font-size:15px}#sbtn:hover{color:var(--pink)}
+#scard{position:absolute;left:0;bottom:56px;width:310px;max-width:calc(100vw - 48px);background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px #0003;padding:18px 20px 12px}
+#scard h2{font-size:18px;padding-right:30px}#scard p{margin:8px 0 6px;font-size:15px}#sx{position:absolute;top:6px;right:6px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%}#sx:hover{background:var(--soft)}
 </style>
 <div class="wrap" id="home">
   <header id="top"><h1>Text Board<span id="total"></span></h1>
     <input class="fld" id="q" type="search" placeholder="Buscar" aria-label="Buscar nos textos">
-    <button id="modo"><svg class="lua" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M17 12.2A7.5 7.5 0 0 1 7.8 3 7.5 7.5 0 1 0 17 12.2Z"/></svg><svg class="sol" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.5v1.6M10 16.9v1.6M1.5 10h1.6M16.9 10h1.6M4 4l1.1 1.1M14.9 14.9 16 16M4 16l1.1-1.1M14.9 5.1 16 4"/></svg></button>
+    <button class="modo" type="button"><svg class="lua" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M17 12.2A7.5 7.5 0 0 1 7.8 3 7.5 7.5 0 1 0 17 12.2Z"/></svg><svg class="sol" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.5v1.6M10 16.9v1.6M1.5 10h1.6M16.9 10h1.6M4 4l1.1 1.1M14.9 14.9 16 16M4 16l1.1-1.1M14.9 5.1 16 4"/></svg></button>
 </header>
   <button id="new" aria-label="Novo texto"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg><span>Novo texto</span></button>
+  <div id="sobre"><div id="scard" role="region" aria-label="Sobre a demonstração" hidden><button id="sx" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12"/></svg></button><h2>Esta é uma demonstração</h2><p>Os textos são exemplos. Pode editar, criar e excluir à vontade: o que você escrever fica só neste navegador.</p><button class="lk" id="reset">Restaurar exemplos</button></div><button id="sbtn" aria-expanded="false" aria-controls="scard"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9.5v4M10 6.4v.1"/></svg>Sobre a demo</button></div>
   <nav aria-label="Partes do painel"><a href="#artigos">Artigos</a><a href="#divulgacao">Divulgação</a><a href="#painel">Evolução</a><details id="filters"><summary><span id="fl">Filtrar por assunto</span><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></summary><div id="fbox"><input class="fld" id="fq" placeholder="Buscar assunto" aria-label="Buscar assunto" autocomplete="off"><div id="flist"></div><button class="lk" id="fclear">Limpar filtro</button></div></details></nav>
-  <p class="note" id="demo">Demonstração com textos de exemplo. O que você escrever fica só neste navegador. <button class="lk" id="reset" style="margin:0 0 0 6px;min-height:32px">Restaurar exemplos</button></p>
   <p class="note" id="warn" role="status" hidden></p>
 
 <style>
@@ -76,6 +81,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 .card.off b{text-decoration:line-through;color:var(--mute)}
 .card b{font-weight:500;display:block}
 .card .m{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px;font-size:13px;color:var(--mute);align-items:center}
+.plink{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:0 6px}.plink .fld{border:0;font-size:14px}.plink a{font-size:14px;font-weight:700}
 .add{width:100%;height:44px;border:0;border-bottom:1px solid var(--line);background:none;padding:0 6px;border-radius:0}
 .add:focus{outline:0;border-color:var(--pink)}.add::placeholder{color:var(--mute)}
 .lines{flex:1;min-height:44px;background:repeating-linear-gradient(transparent 0 43px,var(--line) 43px 44px)}
@@ -105,7 +111,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 <style>
 #ed{max-width:1240px;margin:auto;padding:0 clamp(16px,2.4vw,32px) 80px}
 #bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 0}
-#bar select{height:44px;border:0;border-radius:22px;background:var(--soft);padding:0 14px;font-weight:700;font-size:15px}
+#bar select{height:44px;border:0;border-radius:22px;background-color:var(--soft);padding:0 40px 0 18px;font-weight:700;font-size:15px}
 #save{margin-left:auto;font-size:14px}
 #grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(28px,4vw,64px);align-items:start;padding-top:12px}
 #write{max-width:720px;width:100%;justify-self:center}
@@ -119,7 +125,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 #sub{font-size:20px;line-height:1.4;color:var(--mute);margin-top:10px}
 #tools{position:sticky;top:68px;z-index:4;background:var(--bg);display:flex;flex-wrap:wrap;border-block:1px solid var(--line);margin:22px 0 18px;padding:2px 0}
 #tools button{min-width:42px;height:44px;padding:0 9px;border-radius:6px;font-size:15px}#tools button:hover,#tools button[aria-pressed=true]{background:var(--soft)}
-@media(max-width:600px){#bar{flex-wrap:nowrap;gap:8px}#bar .btn{flex:none;padding:0 13px;font-size:14px}#copy{margin-left:auto}#bar select{padding:0 8px;font-size:14px;flex:0 1 auto}#save{position:fixed;right:12px;bottom:12px;font-size:13px;background:var(--soft);border-radius:14px;padding:4px 12px}#tools{flex-wrap:nowrap;overflow-x:auto}#tools button{flex:none}#tools:has(#linkf:not([hidden])){flex-wrap:wrap}}
+@media(max-width:600px){#bar{flex-wrap:nowrap;gap:8px}#bar .btn{flex:none;padding:0 13px;font-size:14px}#save~.modo{margin-left:auto}#bar select{padding:0 32px 0 14px;background-position:right 12px center!important;font-size:14px;flex:0 1 auto}#save{position:fixed;right:12px;bottom:12px;font-size:13px;background:var(--soft);border-radius:14px;padding:4px 12px}#tools{flex-wrap:nowrap;overflow-x:auto}#tools button{flex:none}#tools:has(#linkf:not([hidden])){flex-wrap:wrap}}
 #linkf{display:flex;gap:8px;width:100%;padding:6px 0}
 #body{min-height:46vh;font-size:18px;line-height:1.65;overflow-wrap:anywhere}
 #body:empty::before,#body.blank::before{content:"Comece a escrever…";color:var(--mute);float:left;height:0;pointer-events:none}
@@ -135,18 +141,21 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 .lk{font-size:14px;font-weight:700;color:var(--pink);min-height:36px;margin-right:14px}
 .lk.r{color:var(--mute)}
 #ed.drag #body{outline:2px dashed var(--pink);outline-offset:8px;border-radius:6px}
-.call{padding:8px 0 16px;border-bottom:1px solid var(--line)}
+.call{position:relative;padding:8px 0 16px;border-bottom:1px solid var(--line)}
 .call .r1{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:4px 14px}
 .call textarea{width:100%;min-height:210px;font-size:15px;border:0;border-radius:10px;background:var(--soft);padding:14px;margin:14px 0 6px;resize:vertical;display:block}
 .hash div{display:flex;flex-wrap:wrap;gap:0 6px}.hash p{margin:8px 0 0;font-size:14px}.hash button{min-height:36px}.tag.on{background:var(--ink);color:var(--bg)}
-.call .r2{display:flex;flex-wrap:wrap;align-items:center}.call .r2 span{margin-left:auto;font-size:14px}
+.call .r2{display:flex;flex-wrap:wrap;align-items:center}.meter{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:14px;min-height:34px}
+.ring circle{fill:none;stroke:var(--line);stroke-width:3.5}.ring circle+circle{stroke:var(--ink);stroke-linecap:round;transition:stroke-dasharray .15s}.ring.near circle+circle{stroke:var(--warn)}.ring.over circle+circle{stroke:var(--red)}
+.near{color:var(--warn);font-weight:700}.over{color:var(--red);font-weight:700}.alert{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.meter .prem{margin-right:auto;font-size:13px;line-height:1.3}.num{font-variant-numeric:tabular-nums}
+.hash button:disabled{opacity:.4;cursor:not-allowed}.hash b{color:var(--ink)}
 dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding:28px;max-width:400px;width:calc(100% - 32px)}
-dialog::backdrop{background:#0007}dialog p{margin:10px 0 22px}dialog div{display:flex;gap:10px;justify-content:flex-end}
+dialog::backdrop{background:#0007}dialog p{margin:10px 0 22px}dialog div{display:flex;gap:10px}dialog .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}#dn{background:#fff;color:#000;border:1.5px solid light-dark(#000,#fff)}#dy{background:#d90f27;color:#fff}
 </style>
 <div id="ed" hidden>
   <div id="bar"><button class="btn" id="back" aria-label="Voltar" title="Voltar"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1 1 8l7 7M1 8h18"/></svg></button>
     <select id="status" aria-label="Etapa do texto"></select>
-    <span id="save" class="mute" role="status"></span><button class="btn k" id="copy">Copiar texto</button></div>
+    <span id="save" class="mute" role="status"></span><button class="modo" type="button"><svg class="lua" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M17 12.2A7.5 7.5 0 0 1 7.8 3 7.5 7.5 0 1 0 17 12.2Z"/></svg><svg class="sol" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.5v1.6M10 16.9v1.6M1.5 10h1.6M16.9 10h1.6M4 4l1.1 1.1M14.9 14.9 16 16M4 16l1.1-1.1M14.9 5.1 16 4"/></svg></button><button class="btn k" id="copy">Copiar texto</button></div>
   <div id="grid">
     <div id="write"><div id="dates">
         <label>Planejado para<input class="fld" type="date" id="due"></label>
@@ -172,7 +181,7 @@ dialog::backdrop{background:#0007}dialog p{margin:10px 0 22px}dialog div{display
     </aside>
   </div>
 </div>
-<dialog id="dlg"><h2 id="dt"></h2><p id="dp"></p><div><button class="btn" id="dn">Cancelar</button><button class="btn k" id="dy">Excluir</button></div></dialog>
+<dialog id="dlg"><h2 id="dt"></h2><p id="dp"></p><div><button class="btn" id="dn">Cancelar</button><button class="btn" id="dy"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h14M5.5 4V1.5h5V4M2.8 4l.8 12.5h8.8L13.2 4M6.3 7.5v5.5M9.7 7.5v5.5"/></svg>Excluir</button></div></dialog>
 
 <script>
 /* Versão de demonstração: guarda os dados no navegador de quem visita.
@@ -181,11 +190,11 @@ dialog::backdrop{background:#0007}dialog p{margin:10px 0 22px}dialog div{display
 const CHAVE='painel-textos-demo-v1';
 const dia=(meses,d)=>{const h=new Date(),x=new Date(h.getFullYear(),h.getMonth()+meses,d);if(meses===0&&x>h)x.setDate(h.getDate());return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const daqui=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const chamada=(id,status,text,date='')=>({id,channel:'LinkedIn',status,text,date,url:''});
+const chamada=(id,status,text,date='',channel='LinkedIn')=>({id,channel,status,text,date,url:''});
 const exemplos=()=>{
   const L=[
     {title:'O botão que ninguém encontra',sub:'Um passeio pela tela de pagamento de um aplicativo de padaria',status:'dev',tags:['Usabilidade','Interface'],due:daqui(4),body:'<p>Na padaria inventada deste exemplo, o botão de pagar fica no fim de uma tela comprida. <b>Quem está com pressa não rola a página.</b></p><h2>O que observar primeiro</h2><p>Antes de mudar a cor do botão, vale perguntar <i>onde</i> a pessoa espera encontrá-lo.</p><ul><li>A ação principal aparece sem rolar?</li><li>O nome do botão diz o que vai acontecer?</li><li>Existe um caminho de volta?</li></ul><blockquote>Clareza costuma resolver antes da estética.</blockquote><p>No próximo rascunho entram as telas de antes e depois.</p>',calls:[chamada('c1','draft','Você já procurou um botão que estava na sua frente?\n\nEscrevi sobre como a posição de uma ação muda o caminho de quem usa.\n\n#UXDesign #Usabilidade')]},
-    {title:'Legendas para a semana de inauguração',status:'plan',tags:['Redes sociais'],due:daqui(12)},
+    {title:'Legendas para a semana de inauguração',status:'plan',tags:['Redes sociais'],due:daqui(12),calls:[chamada('c5','draft','Portas abertas na semana que vem. Qual cantinho da loja você quer ver primeiro?','','Instagram')]},
     {title:'Formulário longo precisa ser cansativo?',status:'plan',tags:['Usabilidade','Pesquisa'],due:daqui(20)},
     {title:'Anotações de uma entrevista que deu errado',sub:'O que aprendi quando o roteiro não funcionou',status:'rev',tags:['Pesquisa'],due:daqui(2),n:640},
     {title:'Roteiro do vídeo de apresentação',status:'done',tags:['Roteiro'],doneAt:dia(0,6),n:710},
@@ -210,6 +219,11 @@ const assets={async delete(){},async upload(f){
   const b=await createImageBitmap(f),k=Math.min(1,1000/b.width),v=document.createElement('canvas');v.width=b.width*k;v.height=b.height*k;
   const g=v.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,v.width,v.height);g.drawImage(b,0,0,v.width,v.height);return{id:v.toDataURL('image/jpeg',.8)}}};
 window.claude={use:async n=>n==='db'?db:n==='assets'?assets:null};
+{
+const E=i=>document.getElementById(i),ver=(v,foco)=>{E('scard').hidden=!v;E('sbtn').setAttribute('aria-expanded',v);if(!v)try{localStorage.setItem('textboard-aviso','visto')}catch{}if(foco)E('sbtn').focus()};
+let visto=false;try{visto=localStorage.getItem('textboard-aviso')==='visto'}catch{}ver(!visto);
+E('sbtn').onclick=()=>ver(E('scard').hidden);E('sx').onclick=()=>ver(false,true);E('sobre').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();ver(false,true)}};
+}
 document.getElementById('reset').onclick=()=>{D={posts:exemplos(),subjects:{}};try{guardar()}catch{}avisar('subjects');avisar('posts')};
 }
 </script>
@@ -218,7 +232,8 @@ document.getElementById('reset').onclick=()=>{D={posts:exemplos(),subjects:{}};t
 {
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ST=[['plan','Planejamento'],['dev','Em desenvolvimento'],['rev','Em revisão'],['done','Finalizado'],['pub','Publicado'],['off','Cancelado'],['some','Algum dia']];
-const CS=[['draft','Rascunho'],['ready','Pronta para postar'],['posted','Postada']], CH=['LinkedIn','Instagram','Threads','X','WhatsApp','E-mail','Outro'];
+const CS=[['draft','Rascunho'],['ready','Pronta para postar'],['posted','Postada']], CH=[['LinkedIn','LinkedIn'],['Instagram','Instagram'],['Threads','Threads'],['X','Twitter (X)']];
+const netName=k=>CH.find(x=>x[0]===k)?.[1]||k;
 const HUE=['#ffee5c','#9be7f5','#d9c8ff','#ffc2d4','#b9f0b0','#ffcf99','#c5d6ff','#e3e3da'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dm=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(s+'T12:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.',''):'';
@@ -270,7 +285,7 @@ function list(){
   return [...posts].map(([id,p])=>({id,...p})).filter(p=>(!ftags.size||arr(p.tags).some(t=>ftags.has(t)))&&(!q||norm([p.title,p.sub,arr(p.tags).join(' '),plain(p.body)].join(' ')).includes(q)));
 }
 function card(p){
-  const posted=arr(p.calls).filter(c=>c.status==='posted').map(c=>c.channel), d=p.status==='pub'?dm(p.pubAt):p.status==='done'?dm(p.doneAt):p.status==='off'?'':dm(p.due);
+  const posted=arr(p.calls).filter(c=>c.status==='posted').map(c=>netName(c.channel)), d=p.status==='pub'?dm(p.pubAt):p.status==='done'?dm(p.doneAt):p.status==='off'?'':dm(p.due);
   const m=(d?`<span>${esc(d)}</span>`:'')+(posted.length?`<span>Postado: ${esc([...new Set(posted)].join(', '))}</span>`:'');
   return `<button class="card ${p.status==='off'?'off':''}" draggable="true" data-id="${esc(p.id)}"><b>${esc(p.title||'Sem título')}</b>${m?`<span class="m">${m}</span>`:''}</button>`;
 }
@@ -279,7 +294,7 @@ function column([k,n],items,add=true){
 }
 function render(){
   if(open)return;
-  const a=document.activeElement, keep=a?.classList.contains('add')?[a.id,a.value,a.selectionStart]:null, focusCard=a?.dataset?.id;
+  const a=document.activeElement, keep=a?.matches('.add,.plink input')?[a.id,a.value,a.selectionStart]:null, focusCard=a?.dataset?.id;
   const L=list(), n=posts.size;
   $('total').textContent=n||'';
   const all=[...new Set([...posts.values()].flatMap(p=>arr(p.tags)))].sort((x,y)=>x.localeCompare(y,'pt'));
@@ -296,16 +311,16 @@ function render(){
     const by=s=>L.filter(p=>p.status===s).sort((x,y)=>s==='pub'||s==='done'?String(y.pubAt||y.doneAt).localeCompare(String(x.pubAt||x.doneAt)):String(x.due||'9').localeCompare(String(y.due||'9'))||x.createdAt-y.createdAt);
     $('board').innerHTML=ST.slice(0,5).map(s=>column(s,by(s[0]))).join('');
     $('some').innerHTML=column(ST[5],by('off'),false)+column(ST[6],by('some'));
-    if(keep&&$(keep[0])){const e=$(keep[0]);e.value=keep[1];e.focus();e.setSelectionRange(keep[2],keep[2])}
-    else if(focusCard)document.querySelector(`.card[data-id="${CSS.escape(focusCard)}"]`)?.focus();
+    if(!keep&&focusCard)document.querySelector(`.card[data-id="${CSS.escape(focusCard)}"]`)?.focus();
   }
   if(view==='divulgacao'){
     const none=L.filter(p=>(p.status==='done'||p.status==='pub')&&!arr(p.calls).length);
     const calls=L.filter(p=>p.status!=='off').flatMap(p=>arr(p.calls).map(c=>({p,c})));
-    const row=({p,c})=>`<button class="card" data-id="${esc(p.id)}" data-call="${esc(c?.id)}"><b>${esc(p.title||'Sem título')}</b><span class="m"><span>${esc(c?[c.channel,dm(c.date)].filter(Boolean).join(', '):'Criar chamada')}</span></span>${c?.text?`<span class="m">${esc(c.text.slice(0,110))}${c.text.length>110?'…':''}</span>`:''}</button>`;
+    const row=({p,c})=>{const u=c?.status==='posted'?`<div class="plink"><input class="fld" id="pl-${esc(c.id)}" data-p="${esc(p.id)}" data-c="${esc(c.id)}" inputmode="url" placeholder="Link da postagem" aria-label="Link da postagem" value="${esc(c.url)}">${/^https:\/\//i.test(c.url||'')?`<a href="${esc(c.url)}" target="_blank" rel="noopener">Abrir</a>`:''}</div>`:'';return`<button class="card" data-id="${esc(p.id)}" data-call="${esc(c?.id)}"><b>${esc(p.title||'Sem título')}</b><span class="m"><span>${esc(c?[netName(c.channel),dm(c.date),over(c)>0?'acima do limite':''].filter(Boolean).join(', '):'Criar chamada')}</span></span>${c?.text?`<span class="m">${esc(c.text.slice(0,110))}${c.text.length>110?'…':''}</span>`:''}</button>${u}`};
     const col=(n,rows)=>`<section class="col"><h2>${n}<span>${rows.length||''}</span></h2>${rows.map(row).join('')}<div class="lines"></div></section>`;
     $('promo').innerHTML=col('Falta divulgar',none.map(p=>({p})))+CS.map(([k,n])=>col(n,calls.filter(x=>x.c.status===k))).join('');
   }
+  if(keep&&$(keep[0])){const e=$(keep[0]);e.value=keep[1];e.focus();e.setSelectionRange(keep[2],keep[2])}
   if(view==='painel'){
     const P=[...posts.values()], c=(...s)=>P.filter(p=>s.includes(p.status)).length;
     const live=P.filter(p=>p.status!=='off'), words=live.reduce((s,p)=>s+(+p.words||0),0);
@@ -360,39 +375,112 @@ function drawTags(){
 function register(name){if(!name||[...subj.values()].some(x=>norm(x.name)===norm(name)))return;const id=uid(),d={name,createdAt:Date.now()};subj.set(id,d);db?.doc('subjects/'+id).set(d).catch(()=>{})}
 function toggleTag(v){
   v=v.trim().replace(/^#/,'').slice(0,60);if(!v)return;const t=subjects().find(x=>norm(x)===norm(v))||v,T=arr(cur().tags);
-  register(t);patch(open,{tags:T.includes(t)?T.filter(x=>x!==t):[...T,t]});$('tagi').value='';drawTags();
+  register(t);patch(open,{tags:T.includes(t)?T.filter(x=>x!==t):[...T,t]});$('tagi').value='';drawTags();redoHash();
 }
-let sugT=0;const laterTags=()=>{clearTimeout(sugT);sugT=setTimeout(()=>open&&drawTags(),900)};
-/* hashtags vistas em posts brasileiros de UX, UI e design no LinkedIn; as específicas só aparecem quando combinam com o texto */
-const TAGS=[['Usabilidade',/usabilidade|heuristic|facil entendimento/],['PrincipiosDeDesign',/heuristic|nielsen|fundamento|principio/],['DesignMinimalista',/minimalis|menos ui/],['Tipografia',/tipografia|fontes?\b/],['DesignDeInterfaces',/interface|\btelas?\b/],['Aprendizagem',/\bcursos?\b|aprend|\bestud/],['Carreira',/carreira|trajetoria|transicao|meus trabalhos/],['EstudoDeCaso',/estudo de caso|\bestudo\b|recorte/],['PesquisaUX',/pesquisa|entrevista/],['TesteComUsuarios',/teste com usuari|teste de usabilidade/],['JornadaDoUsuario',/jornada|fluxo do usuari/],['Ecommerce',/e-commerce|shopee|carrinho|checkout/],['Figma',/figma/],['DesignSystem',/design system|componentes/],['UXWriting',/ux writing|microcopy/],['Acessibilidade',/acessibilidade|contraste/],['MobileDesign',/aplicativo|\bapp\b|mobile/],['InteligenciaArtificial',/inteligencia artificial|chatgpt|\bia\b/],['DesignThinking',/design thinking/],['DesignGrafico',/flyer|impresso|design grafico/],['Livros',/\blivros?\b/],['DicasDeDesign',/\bdicas?\b/]];
-const BASE=['UXDesign','UIDesign','ProductDesign','ExperienciaDoUsuario','UXUI','DesignDeProduto','UXDesignBrasil','UXBrasil','DesignBrasil','UserExperience','UX','Design','Inovacao'];
+const redoHash=()=>arr(cur().calls).forEach(c=>{const b=$('ha-'+c.id);if(b&&!b.contains(document.activeElement))b.innerHTML=hashes(c)});
+let sugT=0;const laterTags=()=>{clearTimeout(sugT);sugT=setTimeout(()=>{if(!open)return;drawTags();redoHash()},900)};
+/* limites de cada rede (conferidos em dez/2026): caracteres por post e hashtags */
+const NET={LinkedIn:{max:3000,tags:5,tip:'De 3 a 5 costuma bastar.'},Instagram:{max:2200,tags:5,hard:true,tip:'O Instagram aceita até 5.'},Threads:{max:500,tags:1,hard:true,tip:'O Threads usa só uma por post.'},X:{max:280,tags:2,tip:'No Twitter, 1 ou 2 bastam.'}};
+/* assuntos reconhecidos no texto. t: hashtags gerais; LinkedIn e Instagram: as usadas em cada rede */
+const TEMAS=[
+{re:/\bux\b|experiencia d[oe] usuari|usabilidade|heuristic|\busuari[oa]s?\b/,t:['UXDesign','Usabilidade','ExperienciaDoUsuario'],LinkedIn:['UXDesign','ExperienciaDoUsuario','Usabilidade','UXDesignBrasil'],Instagram:['uxdesign','uiux','uxbrasil','userexperience']},
+{re:/\bui\b|interfaces?\b|\btelas?\b|\blayout/,t:['UIDesign','ProductDesign'],LinkedIn:['UIDesign','ProductDesign','DesignDeProduto','DesignDeInterfaces'],Instagram:['uidesign','uiux','appdesign','userinterface']},
+{re:/\bdesign(er)?s?\b/,t:['Design','DesignBrasil'],LinkedIn:['Design','DesignBrasil','DesignThinking'],Instagram:['design','designer','designbrasil']},
+{re:/heuristic|nielsen|principios? de design/,t:['PrincipiosDeDesign'],Instagram:['principiosdedesign','dicasdedesign']},
+{re:/minimalis|menos ui/,t:['DesignMinimalista','Minimalismo'],Instagram:['minimalismo','designminimalista']},
+{re:/tipografia|\bfontes?\b/,t:['Tipografia'],Instagram:['tipografia','typography']},
+{re:/design grafico|flyer|identidade visual|logotipo|cartaz/,t:['DesignGrafico','IdentidadeVisual'],Instagram:['designgrafico','identidadevisual','graphicdesign']},
+{re:/figma/,t:['Figma'],Instagram:['figma','figmadesign']},
+{re:/design system|componentes/,t:['DesignSystem']},
+{re:/ux writing|microcopy/,t:['UXWriting']},
+{re:/acessibilidade|contraste|inclusao/,t:['Acessibilidade','DesignInclusivo']},
+{re:/pesquisa com usuari|entrevistas?\b|teste com usuari|teste de usabilidade/,t:['PesquisaUX','UXResearch']},
+{re:/processo|metodo|organiz|rotina|produtividade/,t:['Processo','Organizacao','Produtividade'],LinkedIn:['Processos','Produtividade','Organizacao'],Instagram:['produtividade','organizacao','rotina']},
+{re:/\bcursos?\b|aprend|estud(o|ar|ando|ei)\b/,t:['Aprendizagem','Estudos'],LinkedIn:['Aprendizagem','DesenvolvimentoProfissional'],Instagram:['estudos','aprendizado']},
+{re:/estudo de caso|\bcase\b/,t:['EstudoDeCaso']},
+{re:/carreira|trajetoria|transicao|emprego|vagas?\b|curriculo|portfolio/,t:['Carreira'],LinkedIn:['Carreira','MercadoDeTrabalho','TransicaoDeCarreira'],Instagram:['carreira','vidaprofissional']},
+{re:/lideranca|\bequipes?\b|\btimes?\b|gestao/,t:['Lideranca','Gestao']},
+{re:/escrev|escrita|rascunho|newsletter/,t:['Escrita'],LinkedIn:['Escrita','ProducaoDeConteudo'],Instagram:['escrita','escritacriativa']},
+{re:/\blivros?\b|leitura|literatura/,t:['Livros','Leitura'],Instagram:['livros','leitura','dicadelivro']},
+{re:/inteligencia artificial|chatgpt|\bclaude\b|\bia\b/,t:['InteligenciaArtificial','IA']},
+{re:/tecnologia|software|programa(cao|dor)|codigo/,t:['Tecnologia'],LinkedIn:['Tecnologia','Inovacao'],Instagram:['tecnologia','programacao']},
+{re:/marketing|redes sociais|publicidade|campanha|\bmarcas?\b/,t:['Marketing','RedesSociais'],LinkedIn:['MarketingDigital','Branding'],Instagram:['marketingdigital','socialmedia']},
+{re:/empreend|negocios?\b|\bvendas?\b|\bclientes?\b|\bloja\b/,t:['Empreendedorismo','Negocios'],Instagram:['empreendedorismo','pequenosnegocios']},
+{re:/e-commerce|carrinho|checkout|shopee/,t:['Ecommerce','VarejoDigital']},
+{re:/receitas?\b|cozinh|\bbolos?\b|ingredientes|culinaria|\bforno\b/,t:['Receitas','Culinaria'],LinkedIn:['Gastronomia','Culinaria'],Instagram:['receitas','culinaria','receitafacil']},
+{re:/viagem|viajar|turismo|roteiro de viagem|\bhotel/,t:['Viagem','Turismo'],Instagram:['viagem','dicasdeviagem','turismo']},
+{re:/\bsaude\b|bem-estar|autocuidado|meditacao|\bsono\b/,t:['Saude','BemEstar'],Instagram:['saude','bemestar','autocuidado']},
+{re:/treino|corrida|academia|exercicios fisicos|esporte/,t:['Treino','Esporte'],LinkedIn:['QualidadeDeVida','Esporte'],Instagram:['treino','vidasaudavel']},
+{re:/\bmoda\b|roupas?\b|\blook\b|estilista/,t:['Moda','Estilo'],Instagram:['moda','lookdodia','estilo']},
+{re:/educacao|professor|\balunos?\b|\bescola\b|sala de aula/,t:['Educacao','Ensino'],Instagram:['educacao','professores']},
+{re:/financas|dinheiro|investimento|orcamento/,t:['Financas','EducacaoFinanceira']},
+{re:/decoracao|arquitetura|reforma|\bmoveis\b/,t:['Decoracao','Arquitetura'],Instagram:['decoracao','casa','arquitetura']},
+{re:/fotografia|\bfotos?\b|\bcamera\b/,t:['Fotografia'],Instagram:['fotografia','photography']},
+{re:/\bmusicas?\b|\bbanda\b|\bshows?\b/,t:['Musica']},
+{re:/\bvideos?\b|youtube|roteiro/,t:['Video','CriacaoDeConteudo'],Instagram:['reels','criadordeconteudo']},
+{re:/sustentab|reciclagem|meio ambiente/,t:['Sustentabilidade','MeioAmbiente']},
+{re:/\bcachorr|\bgat[oa]s?\b|\bpets?\b/,t:['Pets'],Instagram:['pets','amorporpets']},
+{re:/maternidade|\bfilhos?\b|\bbebe/,t:['Maternidade','Familia']}];
+const VAZIAS=new Set('ainda algum alguma algumas alguns antes aquela aquele aquilo assim agora apenas através cada certo coisa coisas como comigo contra dentro depois desde dessa desse desta deste disso durante embora então entre essas esses estas estes estar estava estou exemplo fazer feito ficar foram fosse grande isso junto lugar maior mais melhor menos mesma mesmo mesmos muita muitas muito muitos nada nossa nosso nunca onde outra outras outro outros para parte pela pelo pessoa pessoas pode poder porque pouco precisa precisam primeira primeiro principal próprio qual quando quanto quase quem sempre sendo seria sobre talvez também tanto tempo tenha tinha toda todas todo todos trabalho tudo vamos vezes você vocês algo tipo maneira forma nesse nessa neste nesta partir alguém segundo seguida momento'.split(' ').map(w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'')));
 const hkey=t=>norm(t).replace(/^#/,'').replace(/[^a-z0-9_]/g,'');
 const used=t=>[...String(t||'').matchAll(/(^|\s)#([\p{L}\p{N}_]+)/gu)].map(m=>m[2]);
 let more=new Set();
-function hashes(c){
-  if(c.channel!=='LinkedIn')return'';
-  const p=cur(), text=norm([p.title,p.sub,plain(p.body),c.text,arr(p.tags).join(' ')].join(' ')), U=used(c.text), seen=new Set();
-  const mine=arr(p.tags).map(t=>t.replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join('')).filter(Boolean);
-  const spec=TAGS.filter(x=>x[1].test(text)).map(x=>x[0]);
-  let all=[...U,...BASE.slice(0,3),...spec,...mine,...BASE.slice(3)].filter(t=>!seen.has(hkey(t))&&seen.add(hkey(t)));
-  const total=all.length;if(!more.has(c.id))all=all.slice(0,Math.max(10,U.length));
-  return`<p class="mute">Hashtags para este post: ${U.length} de 5${U.length>5?'. Passou do ideal':''}</p><div>${all.map(t=>{const on=U.some(u=>hkey(u)===hkey(t));return`<button data-h="${esc(t)}" aria-pressed="${on}"><span class="tag ${on?'on':'no'}">#${esc(t)}</span></button>`}).join('')}${total>all.length?'<button class="lk" data-a="more">Ver mais</button>':''}</div>`;
+const pascal=t=>t.replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join('');
+/* lê título, subtítulo, texto, assuntos e o post; devolve hashtags na ordem de relevância para a rede */
+function suggest(c){
+  const p=cur(), top=norm([p.title,p.sub,arr(p.tags).join(' ')].join(' ')), post=norm(String(c.text||'').replace(/#[\p{L}\p{N}_]+/gu,' ')), body=norm(plain(p.body));
+  const hits=(re,t)=>(t.match(new RegExp(re.source,'g'))||[]).length;
+  const T=TEMAS.map(m=>({m,n:hits(m.re,top)*4+hits(m.re,post)*2+Math.min(hits(m.re,body),6)})).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n).map(x=>x.m[c.channel]||x.m.t);
+  const out=[];for(let i=0;i<4;i++)for(const l of T)if(l[i])out.push(l[i]);
+  const freq={};for(const w of (body+' '+post).match(/[a-z]{5,}/g)||[])if(!VAZIAS.has(w)&&!/(mente|ando|endo|indo|aram|eram|iram|asse|esse)$/.test(w))freq[w]=(freq[w]||0)+1;
+  const words=Object.entries(freq).filter(x=>x[1]>=(top.includes(x[0])?2:3)).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>pascal(x[0]));
+  const mine=arr(p.tags).map(pascal).filter(Boolean);
+  return [...out.slice(0,3),...mine,...out.slice(3),...words].map(t=>c.channel==='Instagram'?t.toLowerCase():t);
 }
-function toggleHash(text,t){
+function hashes(c){
+  const N=NET[c.channel];if(!N)return'';
+  const U=used(c.text), seen=new Set();
+  let all=[...U,...suggest(c)].filter(t=>hkey(t)&&!seen.has(hkey(t))&&seen.add(hkey(t)));
+  if(!all.length)return'<p class="mute"><b>Sugestões de hashtag</b><br>Escreva o texto e elas aparecem aqui. Você também pode digitar as suas.</p>';
+  const total=all.length;if(!more.has(c.id))all=all.slice(0,Math.max(8,U.length));
+  const full=N.hard&&N.tags>1&&U.length>=N.tags;
+  return`<p class="mute"><b>Sugestões de hashtag</b><br><span class="${U.length>N.tags?'over':''}">${U.length>N.tags?`Você usou ${U.length}. ${N.tip}`:N.tip}</span></p><div>${all.map(t=>{const on=U.some(u=>hkey(u)===hkey(t));return`<button data-h="${esc(t)}" aria-pressed="${on}" ${full&&!on?'disabled':''}><span class="tag ${on?'on':'no'}">#${esc(t)}</span></button>`}).join('')}${total>all.length?'<button class="lk" data-a="more">Ver mais</button>':''}</div>`;
+}
+/* contagem: no Twitter, link vale 23 e emoji vale 2 */
+function size(c){
+  let t=c.text||'';if(c.channel!=='X')return t.length;
+  let n=0;t=t.replace(/(https?:\/\/|www\.)\S+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|br|net|org|io|so|dev|app|me|co|ai)(\/\S*)?(?![\w@])/gi,()=>{n+=23;return''});
+  t=t.replace(/\p{Extended_Pictographic}(\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*|\p{Regional_Indicator}{2}/gu,()=>{n+=2;return''});
+  for(const ch of t){const k=ch.codePointAt(0);n+=k<=4351||(k>=8192&&k<=8205)||(k>=8208&&k<=8223)||(k>=8242&&k<=8247)?1:2}
+  return n;
+}
+const over=c=>NET[c.channel]?size(c)-NET[c.channel].max:0;
+function meter(c){
+  const N=NET[c.channel];if(!N)return`<span class="mute">${size(c).toLocaleString('pt-BR')} caracteres</span>`;
+  const n=size(c), left=N.max-n, k=Math.min(1,n/N.max), st=left<0?'over':k>=.9?'near':'';
+  return`${c.channel==='X'?'<span class="mute prem">Contas Premium aceitam textos maiores</span>':''}<span class="num ${st}">${st?left.toLocaleString('pt-BR').replace('−','-'):''}</span><svg class="ring ${st}" width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="${n} de ${N.max} caracteres"><title>${n.toLocaleString('pt-BR')} de ${N.max.toLocaleString('pt-BR')} caracteres</title><circle cx="15" cy="15" r="12"/><circle cx="15" cy="15" r="12" pathLength="100" stroke-dasharray="${(k*100).toFixed(1)} 100" transform="rotate(-90 15 15)" ${n?'':'visibility="hidden"'}/></svg>`;
+}
+const alertText=c=>over(c)>0?'Texto acima do limite de caracteres':'';
+function refresh(box,c){
+  const k=over(c)>0;box.querySelector('textarea').setAttribute('aria-invalid',k);
+  box.querySelector('.meter').innerHTML=meter(c);const a=box.querySelector('.alert'),t=alertText(c);if(a.textContent!==t)a.textContent=t;
+  box.querySelector('.hash').innerHTML=hashes(c);
+}
+function toggleHash(text,t,one){
   text=text||'';const on=used(text).some(u=>hkey(u)===hkey(t));
   if(on)return text.replace(/(^|[^\S\n]*)#([\p{L}\p{N}_]+)/gmu,(m,a,u)=>hkey(u)===hkey(t)?'':m).replace(/^[^\S\n]+(?=#)/gm,'').trimEnd();
+  if(one)text=text.replace(/[^\S\n]*#[\p{L}\p{N}_]+/gu,'');
   text=text.trimEnd();const last=text.split('\n').pop();
   return text+(!text?'':/^(#[\p{L}\p{N}_]+\s*)+$/u.test(last)?' ':'\n\n')+'#'+t;
 }
 function drawCalls(){
   const o=(L,v)=>L.map(x=>{const[k,n]=Array.isArray(x)?x:[x,x];return`<option value="${k}" ${k===v?'selected':''}>${n}</option>`}).join('');
-  $('clist').innerHTML=arr(cur().calls).map(c=>{const i=esc(c.id);return`<div class="call" data-c="${i}"><div class="r1"><select class="fld" id="ch-${i}" data-k="channel" aria-label="Rede">${o(CH,c.channel)}</select><select class="fld" id="cs-${i}" data-k="status" aria-label="Situação">${o(CS,c.status)}</select><input class="fld" id="cd-${i}" type="date" data-k="date" aria-label="Data da postagem" value="${esc(c.date)}"></div>
+  $('clist').innerHTML=arr(cur().calls).map(c=>{const i=esc(c.id);return`<div class="call" data-c="${i}"><div class="r1"><select class="fld" id="ch-${i}" data-k="channel" aria-label="Rede">${o(CH.some(x=>x[0]===c.channel)?CH:[...CH,[esc(c.channel),esc(c.channel)]],c.channel)}</select><select class="fld" id="cs-${i}" data-k="status" aria-label="Situação">${o(CS,c.status)}</select><input class="fld" id="cd-${i}" type="date" data-k="date" aria-label="Data da postagem" value="${esc(c.date)}"></div>
 <textarea id="ct-${i}" data-k="text" aria-label="Texto da chamada" placeholder="Como você vai chamar as pessoas para ler?">${esc(c.text)}</textarea>
+<div class="meter">${meter(c)}</div><p class="alert" role="status">${alertText(c)}</p>
 <div class="hash" id="ha-${i}">${hashes(c)}</div>
-<input class="fld" id="cu-${i}" data-k="url" inputmode="url" placeholder="Link da postagem" aria-label="Link da postagem" value="${esc(c.url)}">
-<div class="r2"><button class="lk" data-a="cp">Copiar chamada</button><button class="lk r" data-a="rm">Excluir</button><span class="mute">${len(c)}</span></div></div>`}).join('')||'<p class="mute">Opcional: escreva aqui o post que convida as pessoas para ler este texto.</p>';
+<div class="r2"><button class="lk" data-a="cp">Copiar chamada</button><button class="lk r" data-a="rm">Excluir</button></div></div>`}).join('')||'<p class="mute">Opcional: escreva aqui o post que convida as pessoas para ler este texto.</p>';
 }
-const len=c=>{const n=(c.text||'').length;return n.toLocaleString('pt-BR')+(c.channel==='LinkedIn'?' de 3.000':'')+' caracteres'};
 function show(id,call){
   open=id;$('home').hidden=true;$('ed').hidden=false;$('linkf').hidden=true;$('tagi').value='';org=false;fill();scrollTo(0,0);$('side').scrollTop=0;
   if(call!=null){if(!call)addCall();$('calls').scrollIntoView({block:matchMedia('(max-width:660px)').matches?'start':'nearest'})}else if(!cur().title)$('title').focus();
@@ -471,10 +559,10 @@ addEventListener('paste',e=>{if(!open)return;const c=e.clipboardData,f=[...c.fil
 $('addc').onclick=()=>{addCall();$('clist').lastElementChild.querySelector('textarea').focus()};
 $('clist').oninput=e=>{const k=e.target.dataset.k,box=e.target.closest('.call');if(!k)return;let one;
   const L=arr(cur().calls).map(c=>{if(c.id!==box.dataset.c)return c;one={...c,[k]:e.target.value};if(k==='status'&&one.status==='posted'&&!one.date)one.date=today();return one});
-  patch(open,{calls:L});box.querySelector('.r2 span').textContent=len(one);box.querySelector('.hash').innerHTML=hashes(one);box.querySelector('[data-k=date]').value=one.date||''};
+  patch(open,{calls:L});refresh(box,one);box.querySelector('[data-k=date]').value=one.date||''};
 $('clist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.call').dataset.c,c=cur().calls.find(x=>x.id===id);
   if(b.dataset.a==='more'){more.add(id);b.closest('.hash').innerHTML=hashes(c)}
-  if(b.dataset.h){const x={...c,text:toggleHash(c.text,b.dataset.h)},box=b.closest('.call');patch(open,{calls:cur().calls.map(y=>y.id===id?x:y)});box.querySelector('textarea').value=x.text;box.querySelector('.r2 span').textContent=len(x);box.querySelector('.hash').innerHTML=hashes(x);box.querySelector(`[data-h="${CSS.escape(b.dataset.h)}"]`)?.focus()}
+  if(b.dataset.h){const x={...c,text:toggleHash(c.text,b.dataset.h,NET[c.channel]?.tags===1)},box=b.closest('.call');patch(open,{calls:cur().calls.map(y=>y.id===id?x:y)});box.querySelector('textarea').value=x.text;refresh(box,x);box.querySelector(`[data-h="${CSS.escape(b.dataset.h)}"]`)?.focus()}
   if(b.dataset.a==='cp')flash(b,await copyText(c.text));
   if(b.dataset.a==='rm'&&(!c.text||await ask('Excluir esta chamada?','O texto da chamada será apagado.'))){patch(open,{calls:cur().calls.filter(x=>x.id!==id)});drawCalls()}};
 
@@ -491,7 +579,7 @@ $('copy').onclick=async()=>{const d=document.createElement('div');d.innerHTML=sa
 /* excluir */
 let answer=null;
 function ask(t,p){$('dt').textContent=t;$('dp').textContent=p;$('dlg').showModal();return new Promise(r=>answer=r)}
-$('dy').onclick=()=>{answer?.(true);answer=null;$('dlg').close()};$('dn').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{answer?.(false);answer=null};
+$('dy').onclick=()=>{answer?.(true);answer=null;$('dlg').close()};$('dn').onclick=()=>$('dlg').close();$('dlg').onmousedown=e=>{const b=$('dlg').getBoundingClientRect();if(e.target===$('dlg')&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)){e.preventDefault();$('dlg').close()}};$('dlg').onclose=()=>{answer?.(false);answer=null};
 $('del').onclick=async()=>{const id=open,p=cur();if(!await ask('Excluir este texto?','O texto, as imagens e as chamadas somem de vez. Para guardar o histórico, mude a etapa para Cancelado.'))return;
   gone.add(id);delete pend[id];
   try{if(!db)throw 0;if(!fresh.has(id)||busy.has(id))await db.doc('posts/'+id).delete();posts.delete(id);close();arr(p.images).forEach(i=>assets?.delete(i.id).catch(()=>{}))}
@@ -499,8 +587,8 @@ $('del').onclick=async()=>{const id=open,p=cur();if(!await ask('Excluir este tex
 
 /* quadro */
 const escuro=()=>getComputedStyle(document.documentElement).colorScheme==='dark'||(!/^(light|dark)$/.test(getComputedStyle(document.documentElement).colorScheme)&&matchMedia('(prefers-color-scheme:dark)').matches);
-const pintaModo=()=>{const e=escuro(),t=e?'Usar modo claro':'Usar modo escuro';$('modo').classList.toggle('esc',e);$('modo').title=t;$('modo').setAttribute('aria-label',t)};
-$('modo').onclick=()=>{const m=escuro()?'light':'dark';document.documentElement.dataset.modo=m;try{localStorage.setItem('textboard-modo',m)}catch{}pintaModo()};
+const pintaModo=()=>{const e=escuro(),t=e?'Usar modo claro':'Usar modo escuro';document.querySelectorAll('.modo').forEach(b=>{b.classList.toggle('esc',e);b.title=t;b.setAttribute('aria-label',t)})};
+document.querySelectorAll('.modo').forEach(b=>b.onclick=()=>{const m=escuro()?'light':'dark';document.documentElement.dataset.modo=m;try{localStorage.setItem('textboard-modo',m)}catch{}pintaModo()});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',pintaModo);new MutationObserver(pintaModo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});pintaModo();
 $('new').onclick=()=>show(create(''));
 $('q').oninput=render;
@@ -510,6 +598,8 @@ addEventListener('click',e=>{if($('filters').open&&!e.composedPath().includes($(
 $('filters').onkeydown=e=>{if(e.key==='Escape'){$('filters').open=false;$('filters').firstElementChild.focus()}};
 $('home').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)show(c.dataset.id,c.dataset.call)});
 $('home').addEventListener('keydown',e=>{const i=e.target;if(i.classList.contains('add')&&e.key==='Enter'&&i.value.trim()){const t=i.value.trim();i.value='';create(t,i.dataset.s);render()}});
+$('promo').addEventListener('change',e=>{const d=e.target.dataset,p=posts.get(d.p);if(!p||!d.c)return;let u=e.target.value.trim();if(u&&!/^https?:/i.test(u))u='https://'+u;patch(d.p,{calls:arr(p.calls).map(c=>c.id===d.c?{...c,url:u}:c)});e.target.value=u;setTimeout(render,0)});
+$('promo').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.c)e.target.blur()});
 let dragId=null;
 $('artigos').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c){dragId=c.dataset.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','')}});
 const clear=()=>document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
