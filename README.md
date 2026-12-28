@@ -29,12 +29,20 @@ Definição do problema, requisitos e decisões de interface são meus. O códig
 
 ## Versões
 
+### Versão 4, dezembro de 2026
+
+- **Uma rede por vez:** a chamada para a leitura virou abas. Cada rede tem um texto só, e a coluna lateral deixou de crescer a cada post
+- **Hashtags que se renovam:** o painel mostra cinco sugestões. Quem não gosta de uma fecha e recebe outra no lugar, até completar a quantidade ideal da rede. Também dá para criar as próprias
+- **Botões flutuantes:** o modo claro e escuro e o "Sobre a demo" ficam no canto inferior esquerdo em todas as telas
+- **Cards mais limpos:** a tela de artigos mostra só o título e a data
+
+
 ### Versão 3, dezembro de 2026
 
 - **Hashtags por rede:** o painel lê título, subtítulo, texto e assuntos e sugere hashtags para a rede escolhida. A pessoa usa, ignora ou digita as próprias
 - **Limite de caracteres:** um anel enche conforme a pessoa escreve. Perto do fim aparece quanto falta e, se passar, o número fica vermelho e negativo
 - **Exclusão mais segura:** a confirmação tem botões do mesmo tamanho, com o de excluir em vermelho e uma lixeira. Clicar fora fecha sem mudar nada
-- **Link da postagem:** saiu da tela de escrita e foi para a aba Divulgação, onde é útil depois de postar
+- **Link da postagem:** saiu da tela de escrita e foi para a aba Divulgação. Na versão 4, saiu de lá também
 - **Redes mais enxutas:** ficaram LinkedIn, Instagram, Threads e Twitter (X)
 - **Modo claro e escuro no editor:** agora dá para trocar sem sair do texto
 - **Aviso da demonstração:** virou um botão flutuante, que abre e fecha
@@ -53,13 +61,17 @@ Definição do problema, requisitos e decisões de interface são meus. O códig
 - Etapas em colunas, editor de texto, assuntos com filtro, área de divulgação com hashtags e painel de evolução
 - Ajustes feitos durante o uso: a área de divulgação foi para a lateral, para não sumir em textos longos, e os assuntos passaram a valer para todos os textos
 
+## Próximos passos
+
+- Redesenhar a aba Divulgação, para acompanhar melhor o que já foi postado em cada rede
+
 ## Licença
 
 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br): você pode usar, compartilhar e adaptar este projeto, desde que dê o crédito e indique o que mudou. Não é permitido o uso comercial, como vender o projeto ou uma versão modificada dele. Para uso comercial, fale comigo. O texto completo está no arquivo [LICENSE](LICENSE).
 
 Sugestão de crédito: "Baseado no [Text Board](https://github.com/luanasoaresac/textboard), de Luana Soares".
 
-A fonte Hanken Grotesk e a biblioteca DOMPurify, usadas na página, têm licenças próprias.
+A fonte [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk), do Google Fonts, é gratuita e tem licença aberta (SIL Open Font License). A biblioteca DOMPurify também tem licença própria.
 
 ## Créditos
 
