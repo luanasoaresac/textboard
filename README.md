@@ -64,6 +64,8 @@ Definição do problema, requisitos e decisões de interface são meus. O códig
 ## Próximos passos
 
 - Redesenhar a aba Divulgação, para acompanhar melhor o que já foi postado em cada rede
+- Mudança de cores, para o usuário pode personalizar
+
 
 ## Licença
 
