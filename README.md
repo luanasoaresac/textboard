@@ -1,25 +1,27 @@
-# Lab
+# Text Board
 
-Este é o meu espaço de experimentações com inteligência artificial em design de produto.
+![Tela inicial do Text Board, com os artigos organizados em colunas por etapa](capa.png)
 
-Sou Luana Soares, designer de UX/UI. Aqui eu parto de um problema, tomo as decisões de produto e de interface e uso ferramentas como Claude e ChatGPT para transformar a ideia em algo que dá para abrir e testar.
+[Abrir a demonstração](https://luanasoaresac.github.io/lab/textboard/)
 
-## Projetos
+Painel para organizar os textos, da primeira ideia até a divulgação. Esta é a versão de demonstração, com textos fictícios.
 
-1. [Text Board](#1-text-board): painel para organizar textos de newsletter
+## O problema
 
----
+Escrever para o Substack e divulgar no LinkedIn deixava rascunhos espalhados. O painel junta tudo em um lugar só.
 
-### 1. Text Board
+## O que dá para fazer
 
-[![Tela inicial do Text Board, com os artigos organizados em colunas por etapa](textboard/capa.png)](https://luanasoaresac.github.io/lab/textboard/)
+- Acompanhar cada artigo por etapa: planejamento, em desenvolvimento, em revisão, finalizado, publicado, cancelado e algum dia
+- Escrever com título, subtítulo, negrito, itálico, links, listas e imagens
+- Marcar assuntos e filtrar os artigos por eles
+- Preparar a chamada do LinkedIn ao lado do texto, com sugestões de hashtags
+- Ver a evolução: textos concluídos por mês, palavras escritas e assuntos mais citados
 
-Painel para acompanhar os textos de uma newsletter, da primeira ideia até a divulgação no LinkedIn. Nasceu de uma necessidade minha: rascunhos, datas e chamadas ficavam espalhados.
+## Como funciona
 
-- **O que faz:** organiza os artigos por etapa, tem editor de texto, filtro por assunto, sugestões de hashtags e um painel de evolução
-- **Meu papel:** definição do problema, requisitos e decisões de interface
-- **Ferramenta de IA:** Claude, que escreveu o código
-- **Tecnologia:** HTML, CSS e JavaScript
-- **Situação:** versão 1, em demonstração com textos fictícios
+A página inteira está no `index.html`, em HTML, CSS e JavaScript, sem etapa de instalação. Na demonstração, o que o visitante escreve fica guardado só no navegador dele. O botão "Restaurar exemplos" volta ao estado inicial.
 
-[Abrir a demonstração](https://luanasoaresac.github.io/lab/textboard/) · [Ver os detalhes do projeto](textboard/README.md)
+## Como foi feito
+
+Definição do problema, requisitos e decisões de interface são meus. O código foi escrito com o Claude.
