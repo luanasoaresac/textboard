@@ -29,6 +29,15 @@ Definição do problema, requisitos e decisões de interface são meus. O códig
 
 ## Versões
 
+### Versão 5, dezembro de 2026
+
+- **Divulgação com foco na legenda:** ao abrir um card, a legenda fica no centro da tela, com data planejada, status, contador e hashtags. O artigo passa para a lateral, só para consulta
+- **Consultar artigo:** o texto original abre em uma janela ao lado, para comparar com a legenda enquanto se escreve
+- **Emojis e símbolos:** um botão insere os dois no ponto em que a pessoa está escrevendo
+- **Status de agendador:** rascunho, agendado e publicado. O controle é manual, o painel não publica nas redes
+- **Cards mais diretos:** mostram as redes e o título do artigo. Clicar em uma rede abre a legenda dela
+- **Atalho entre as telas:** a chamada, dentro do artigo, tem um link para a Divulgação, e a seta volta para onde a pessoa estava
+
 ### Versão 4, dezembro de 2026
 
 - **Uma rede por vez:** a chamada para a leitura virou abas. Cada rede tem um texto só, e a coluna lateral deixou de crescer a cada post
@@ -63,8 +72,7 @@ Definição do problema, requisitos e decisões de interface são meus. O códig
 
 ## Próximos passos
 
-- Redesenhar a aba Divulgação, para acompanhar melhor o que já foi postado em cada rede
-- Mudança de cores, para o usuário pode personalizar
+- Mudança de cores, para o usuário poder personalizar
 
 
 ## Licença
